@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 462" width="680" height="462">
+  <title>TouristSimBench · Window light</title>
+  <defs>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#fff4c6"/><stop offset=".13" stop-color="#e69e5f"/><stop offset=".4" stop-color="#914326"/><stop offset=".62" stop-color="#593627"/><stop offset="1" stop-color="#eeac5e"/>
+    </linearGradient>
+    <linearGradient id="case">
+      <stop stop-color="#945734"/><stop offset=".04" stop-color="#e49a65"/><stop offset=".08" stop-color="#f8d8a2"/><stop offset=".18" stop-color="#fff5d8"/><stop offset=".58" stop-color="#ffe1a5"/><stop offset=".89" stop-color="#df9f55"/><stop offset=".95" stop-color="#ffe3a6"/><stop offset="1" stop-color="#9e5631"/>
+    </linearGradient>
+    <linearGradient id="body" x2=".05" y2="1">
+      <stop stop-color="#452539"/><stop offset=".23" stop-color="#245162"/><stop offset=".78" stop-color="#103643"/><stop offset="1" stop-color="#08172b"/>
+    </linearGradient>
+    <linearGradient id="flange" x2=".59" y2="1">
+      <stop stop-color="#ffeab7"/><stop offset=".34" stop-color="#b99368"/><stop offset=".45" stop-color="#543539"/><stop offset=".63" stop-color="#172a3c"/><stop offset=".83" stop-color="#b8773b"/><stop offset="1" stop-color="#f6bc65"/>
+    </linearGradient>
+    <radialGradient id="glass" cx=".68" cy=".72" r=".8">
+      <stop stop-color="#65cbca"/><stop offset=".24" stop-color="#267890"/><stop offset=".56" stop-color="#202653"/><stop offset=".82" stop-color="#0a162e"/><stop offset=".93" stop-color="#19455c"/><stop offset="1" stop-color="#191323"/>
+    </radialGradient>
+    <linearGradient id="red" x2="0" y2="1">
+      <stop stop-color="#ff9b5d"/><stop offset=".32" stop-color="#ee4733"/><stop offset="1" stop-color="#852028"/>
+    </linearGradient>
+    <pattern id="leather" width="8" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0 3 3 1M5 4l2 2" stroke="#b2d4c1" stroke-opacity=".17" fill="none" stroke-width="1.4"/>
+      <path d="M1 4 3 3M4 5l2 2" stroke="#081724" fill="none" stroke-opacity=".68" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="groove" width="5" height="25" patternUnits="userSpaceOnUse">
+      <path stroke="#472932" stroke-width="2" d="M2 0V25"/>
+      <path stroke="#fff4ce" stroke-width=".8" d="M4 0V25"/>
+    </pattern>
+    <path id="spark" d="M0-24Q1-2 17 0Q1 1 0 24Q-2 1-17 0Q-2-2 0-24" fill="#ffda87"/>
+    <path id="loop" fill="none" d="M100 207C-56 277 81 447 182 341M568 205c137 44 96-156-5-156-76-1-112 39-158 63"/>
+    <clipPath id="pupil"><circle r="71"/></clipPath>
+    <g id="wheel">
+      <rect x="-40" y="-22" width="80" height="25" rx="5" fill="url(#case)" stroke="#492431" stroke-width="4"/>
+      <rect x="-39" y="-20" width="78" height="20" fill="url(#groove)"/>
+      <path d="M-34-22H34" stroke="#fff2c3" stroke-width="3"/>
+    </g>
+    <g id="bolt">
+      <circle r="6.5" fill="#66422f"/><circle r="4.7" fill="#ebaa5d"/><path d="m-3 1.6 6-3" stroke="#683e28" stroke-width="2"/>
+    </g>
+  </defs>
+  <ellipse cx="344" cy="406" rx="214" ry="18" fill="#000f23" opacity=".42"/>
+  <use href="#loop" stroke="#26172a" stroke-width="24"/>
+  <use href="#loop" stroke="#9b3027" stroke-width="18"/>
+  <use href="#loop" stroke="#e98b51" stroke-width="12"/>
+  <use href="#loop" stroke="#571426" stroke-width="9"/>
+  <use href="#loop" stroke="#f4ab73" stroke-dasharray="5 6" stroke-width="2"/>
+  <g transform="rotate(-5 340 224)">
+    <rect x="69" y="182" width="540" height="38" rx="13" fill="url(#brass)" stroke="#ffc274" stroke-width="3"/>
+    <path d="M133 110V98h89v14" fill="#5c3730"/>
+    <rect x="138" y="77" width="70" height="31" rx="14" fill="url(#red)" stroke="#502330" stroke-width="4"/>
+    <path d="m150 84 38-1" stroke="#ffdcb7" stroke-width="4" stroke-linecap="round"/>
+    <use href="#wheel" transform="translate(274 115) scale(.85)"/>
+    <use href="#wheel" transform="translate(509 112)"/>
+    <rect x="93" y="116" width="490" height="283" rx="36" fill="#35192a" stroke="#0d172a" stroke-width="7"/>
+    <rect x="92" y="105" width="490" height="282" rx="32" fill="url(#case)" stroke="#482537" stroke-width="4"/>
+    <path d="M101 130Q106 111 130 111H544Q566 111 575 131" stroke="#fff3bb" stroke-width="4" fill="none"/>
+    <rect x="93" y="187" width="488" height="172" rx="12" fill="url(#body)" stroke="#4f2c29" stroke-width="4"/>
+    <rect x="94" y="188" width="486" height="170" rx="11" fill="url(#leather)"/>
+    <path d="M99 191H570M100 362H577" stroke="#ffcd86" stroke-width="3"/>
+    <path d="M111 375h445" stroke="#9c582f" stroke-width="2"/>
+    <rect x="131" y="131" width="95" height="36" rx="8" fill="#391c23"/>
+    <rect x="137" y="136" width="82" height="25" rx="5" fill="url(#glass)"/>
+    <path d="M154 138h32l-15 20h-32Z" fill="#cdfbf1" opacity=".4"/>
+    <rect x="464" y="121" width="86" height="56" rx="11" fill="#473337" stroke="#ffe4a6" stroke-width="3"/>
+    <rect x="474" y="130" width="64" height="36" rx="5" fill="#0b233a" stroke="#101528" stroke-width="4"/>
+    <path d="M481 134h51l-22 25h-29Z" fill="#9ecac6" opacity=".45"/>
+    <use href="#bolt" x="249" y="146"/><use href="#bolt" x="565" y="145"/><use href="#bolt" x="110" y="146"/>
+    <circle cx="518" cy="233" r="20" fill="url(#flange)"/>
+    <circle cx="518" cy="233" r="13.5" fill="url(#red)" stroke="#3a2330" stroke-width="3"/>
+    <circle cx="513" cy="228" r="4" fill="#fff8b7"/>
+    <rect x="122" y="219" width="84" height="97" rx="8" fill="#0f2836" stroke="#bd8653" stroke-width="2"/>
+    <g transform="translate(164 263)" stroke="#ffd581" stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="m-27 0 18-22 14 18L15-15 29 2M-22 9q9-5 21 0t22 0M-16 20H15"/>
+      <use href="#spark" transform="translate(12 -28) scale(.34)" stroke="none"/>
+    </g>
+    <ellipse cx="358" cy="270" rx="129" ry="127" fill="#0b1125" opacity=".66"/>
+    <g transform="translate(351 251)">
+      <circle r="129" fill="url(#brass)" stroke="#361625" stroke-width="5"/>
+      <circle r="121" fill="#1d2330" stroke="#ffc977" stroke-width="4"/>
+      <circle r="114" fill="none" stroke="#efbf7c" stroke-width="6" stroke-dasharray="1.5 7.9"/>
+      <circle r="104" fill="url(#flange)" stroke="#080e22" stroke-width="4"/>
+      <circle r="95" fill="#161d28"/>
+      <circle r="86" fill="#482737" stroke="#82533a" stroke-width="6"/>
+      <circle r="76" fill="url(#glass)" stroke="#080e24" stroke-width="8"/>
+      <g clip-path="url(#pupil)">
+        <path d="M-90 30-32-7-19-2-5-9 27 21 51 0 91 26V70H-90Z" fill="#0e1934" opacity=".72"/>
+        <path d="M-86 31q23-9 61 2t95-4" fill="none" stroke="#ffc975" stroke-width="3" stroke-dasharray="3 5 2 7"/>
+        <path d="M-54 41h62m7 0h31M-17 48h43" stroke="#aef6eb" stroke-width="2" opacity=".64"/>
+        <path d="M-69-22Q-36-78 25-64-13-54-33-16T-69 8" fill="#92f8f4" opacity=".52"/>
+        <ellipse cx="-32" cy="-36" rx="16" ry="9" transform="rotate(-27 -32 -36)" fill="#fff" opacity=".62"/>
+        <use href="#spark" x="29" y="-20"/>
+        <use href="#spark" transform="translate(53 -4) scale(.46)"/>
+      </g>
+      <path d="M-31-76Q-76-55-79-14" stroke="#96e0de" stroke-width="2.4" fill="none"/>
+    </g>
+  </g>
+  <use href="#spark" transform="translate(58 117) scale(1.43)"/>
+  <use href="#spark" transform="translate(98 75) scale(.61)"/>
+  <use href="#spark" transform="translate(617 313) scale(.98)"/>
+  <use href="#spark" transform="translate(642 285) scale(.51)"/>
+</svg>

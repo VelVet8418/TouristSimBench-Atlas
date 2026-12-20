@@ -1384,6 +1384,38 @@ action('language',()=>{
   refreshLabels()
   if(locationInStory)window.scrollBy({top:locationInStory.getBoundingClientRect().top-old,behavior:'instant'})
 })
+// Four notes written for the walk. Visitors may open the public forum
+// themselves. No choices, ticket, text or drawings are attached to the links.
+const portNotes=[
+  [['末班电车','The last tram'],['靠窗坐。画完最后一笔，先别走。','Take the window seat. When you finish the last stroke, stay a little longer.']],
+  [['八幡坂','Hachiman-zaka'],['站在坡顶，等树叶落一次。只要一眨眼。','Wait at the top of the hill for the leaves to fall. It only takes a blink.']],
+  [['函馆朝市','Morning market'],['早饭端上来时，低头找一找函馆的夜景。','When breakfast arrives, look down. You might find the city at night in your bowl.']],
+  [['39 号电车','Tram No. 39'],['如果听见有人欢呼满分，先听听拿橘子的姑娘怎么说。','If you hear someone celebrating a perfect score, listen to the woman with the mandarins.']]
+]
+let letterIndex=0
+const nextLetter=$('#turn-note')
+nextLetter.disabled=false
+nextLetter.addEventListener('click',()=>{
+  letterIndex=(letterIndex+1)%portNotes.length
+  const [where,line]=portNotes[letterIndex]
+  for(const [i,locale] of ['zh','en'].entries()){
+    put('.note-place .'+locale,where[i])
+    put('#sealed-note blockquote .'+locale,line[i])
+  }
+  put('#post-no',String(letterIndex+1).padStart(2,'0')+' / 04')
+  const letter=$('#sealed-note'),bounds=letter.getBoundingClientRect()
+  if(bounds.bottom>innerHeight-12||bounds.top<66){
+    letter.scrollIntoView({block:'nearest',behavior:'instant'})
+  }
+  if(!reduce.matches){
+    const el=$('#post-office')
+    el.classList.remove('unseal')
+    void el.offsetWidth
+    el.classList.add('unseal')
+  }
+  tone('page')
+})
+
 function index(){
   let current=all('.index a')[0]
   for(const el of all('.index a')){
@@ -1401,6 +1433,10 @@ refreshLabels()
 sky()
 index()
 
+if(typeof twoFrames==='function'){
+  twoFrames({$,all,action,tr,reduce,voice,citation,places,credits,loadPhotographs,bank,
+    current:()=>[1,3].includes(story.step)?(story.step===1?story.first:story.last)+'-'+(story.frame+1):null})
+}
 if(typeof boardLastTram==='function'){
   boardLastTram({$,all,tr,action,reduce,voice,film,citation,
     stops:()=>story.step===4?[story.first,story.last]:[]})

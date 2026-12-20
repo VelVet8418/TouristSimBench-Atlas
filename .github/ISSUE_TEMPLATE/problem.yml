@@ -1,0 +1,37 @@
+name: 报告问题 · Report a problem
+description: 互动、无障碍、评分、来源或授权。 Interaction, access, scoring, attribution or rights.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请只写可公开的信息。用虚构数字或公开链接代替个人资料、答卷和配置文件。
+        This page is public. Use synthetic examples or public links. Omit personal details, survey records and configuration files.
+  - type: dropdown
+    id: area
+    attributes:
+      label: 在哪里发现的？ · Where did this happen?
+      options:
+        - 旅程、同行票或回放 · Walk, tickets or replay
+        - 两个人的相机 · Two Frames
+        - 末班电车 · The Last Tram
+        - 键盘、读屏或动态效果 · Accessibility
+        - 虚构练习与计分 · Synthetic exercise or scoring
+        - 研究手记与出处 · Research notes or sources
+        - 文字、翻译或授权 · Copy, translation or rights
+        - 其他 · Other
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: 发生了什么？ · What happened?
+      description: 同时写下你预期的结果。 Include what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 如何复现或核对？ · How can someone check it?
+      description: 步骤、浏览器和屏幕方向，或公式、分母与公开出处。 Steps, browser and screen orientation, or formula, denominator and public source.
+    validations:
+      required: true

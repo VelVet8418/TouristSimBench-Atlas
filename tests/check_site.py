@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import re
 import unittest
+import xml.etree.ElementTree as ET
 from urllib.parse import unquote, urlparse
 
 BASE = Path(__file__).resolve().parents[1]
@@ -28,6 +29,10 @@ class Site(unittest.TestCase):
         cls.ride = (BASE / "assets/ui/tram.js").read_text("utf-8")
         cls.js += "\n" + cls.ride
         cls.css += "\n" + (BASE / "assets/ui/tram.css").read_text("utf-8")
+        cls.camera = (BASE / "assets/ui/camera.js").read_text("utf-8")
+        cls.js += "\n" + cls.camera
+        cls.css += "\n" + (BASE / "assets/ui/camera.css").read_text("utf-8")
+        cls.readme = (BASE / "README.md").read_text("utf-8")
         cls.rights = (BASE / "RIGHTS.md").read_text("utf-8")
 
     def assert_local(self, value, relative_to=BASE):
@@ -62,7 +67,7 @@ class Site(unittest.TestCase):
                 self.assert_local(a["href"])
         for link in re.findall(r"url\(([^)]+)\)", self.css):
             self.assert_local(link.strip(" '\""), BASE / "assets/ui")
-        for doc in ("README.md", "RIGHTS.md", "docs/methods.md", "benchmark/README.md"):
+        for doc in ("README.md", "RIGHTS.md", "CONTRIBUTING.md", "docs/methods.md", "benchmark/README.md"):
             path = BASE / doc
             for href in re.findall(r"\]\(([^)]+)\)", path.read_text("utf-8")):
                 if not href.startswith(("https://", "#")):
@@ -121,7 +126,7 @@ class Site(unittest.TestCase):
     def test_carriage(self):
         scripts = [a["src"] for tag, a in self.tags if tag == "script" and "src" in a]
         self.assertIn("assets/ui/tram.js?v=5", scripts)
-        self.assertLess(scripts.index("assets/ui/tram.js?v=5"), scripts.index("assets/ui/atlas.js?v=5"))
+        self.assertLess(scripts.index("assets/ui/tram.js?v=5"), scripts.index("assets/ui/atlas.js?v=6"))
         self.assertIn("assets/ui/tram.css?v=5", [a.get("href") for tag, a in self.tags if tag == "link"])
         tram, = [a for tag, a in self.tags if tag == "dialog" and a.get("id") == "tram"]
         self.assertEqual(tram["aria-labelledby"], "tram-label")
@@ -149,6 +154,68 @@ class Site(unittest.TestCase):
                         "window.open", "location.assign", "EventSource", "RTCPeerConnection"):
             self.assertNotIn(feature, self.ride)
         self.assertIn("erase();clearGrip();cancelSwap()", self.ride)
+
+    def test_camera(self):
+        scripts = [a["src"] for tag, a in self.tags if tag == "script" and "src" in a]
+        self.assertLess(scripts.index("assets/ui/camera.js?v=6"), scripts.index("assets/ui/atlas.js?v=6"))
+        self.assertIn("assets/ui/camera.css?v=6", [a.get("href") for tag, a in self.tags if tag == "link"])
+        finder, = [a for tag, a in self.tags if tag == "dialog" and a.get("id") == "finder"]
+        self.assertEqual(finder["aria-labelledby"], "focus-name")
+        self.assertIn("location.hash==='#two-frames'", self.camera)
+        for lang in ("", "?lang=en"):
+            self.assertIn("TouristSimBench-Atlas/" + lang + "#two-frames", self.readme)
+        controls = [a for tag, a in self.tags if tag == "button" and a.get("data-action") == "finder"]
+        self.assertTrue(controls and all(b.get("aria-haspopup") == "dialog" for b in controls))
+        cards = self.camera.split("const cards=[", 1)[1].split("\n  ]", 1)[0]
+        rows = re.findall(r"\['([a-z0-9-]+)',(\.[0-9]+),(\.[0-9]+),\[", cards)
+        self.assertEqual(len(rows), 10)
+        self.assertEqual({p.stem for p in (BASE / "assets/photos").glob("*.webp")}, {r[0] for r in rows})
+        for name, x, y in rows:
+            self.assertTrue(0 < float(x) < 1 and 0 < float(y) < 1)
+            self.assertIn(name + ".webp", self.rights)
+        for snippet in ("getUserMedia", "mediaDevices", "navigator.", "sessionStorage", "localStorage",
+                        "indexedDB", "cookie", "canvas", "toBlob", "toDataURL", "window.open",
+                        "URLSearchParams", "fetch(", "sendBeacon", "XMLHttpRequest", "WebSocket"):
+            self.assertNotIn(snippet, self.camera)
+        self.assertIn("together.clear()", self.camera)
+        self.assertIn("saved=second=null", self.camera)
+        self.assertIn("hideFrames()", self.camera)
+
+    def test_original_drawings(self):
+        allowed = {"svg", "defs", "title", "use", "g", "path", "circle", "rect", "ellipse", "clipPath",
+                   "mask", "linearGradient", "radialGradient", "stop", "pattern"}
+        for f in ("camera.svg", "postbox.svg", "jetty.svg"):
+            self.assert_local("assets/art/" + f)
+            self.assertIn(f, self.rights)
+            tree = ET.parse(BASE / "assets/art" / f)
+            ids = [e.attrib["id"] for e in tree.iter() if "id" in e.attrib]
+            self.assertEqual(len(ids), len(set(ids)))
+            for e in tree.iter():
+                self.assertIn(e.tag.rsplit("}", 1)[-1], allowed)
+                for name, value in e.attrib.items():
+                    self.assertFalse(name.lower().startswith("on"))
+                    if name.endswith("href"):
+                        self.assertTrue(value.startswith("#"))
+                        self.assertIn(value[1:], ids)
+                    for ref in re.findall(r"url\(([^)]+)\)", value):
+                        self.assertTrue(ref.startswith("#"))
+                        self.assertIn(ref[1:], ids)
+
+    def test_community(self):
+        base = "https://github.com/VelVet8418/TouristSimBench-Atlas/discussions"
+        for suffix in ("", "/1", "/2"):
+            link, = [a for tag, a in self.tags if tag == "a" and a.get("href") == base + suffix]
+            self.assertEqual(link["target"], "_blank")
+            self.assertIn("noreferrer", link["rel"])
+        for suffix in ("/1", "/2"):
+            self.assertIn(base + suffix, self.readme)
+            self.assertIn(base + suffix, (BASE / "CONTRIBUTING.md").read_text("utf-8"))
+        for lang in ("", "?lang=en"):
+            self.assertIn("TouristSimBench-Atlas/" + lang + "#post-office", self.readme)
+        turn, = [a for tag, a in self.tags if tag == "button" and a.get("id") == "turn-note"]
+        self.assertEqual(turn["aria-controls"], "sealed-note")
+        self.assertEqual(self.js.split("const portNotes=[", 1)[1].split("\n]", 1)[0].count("\n  [["), 4)
+        self.assertIn("CONTRIBUTING.md", self.readme)
 
     def test_seats_match_example(self):
         for name, values in (("evening", [1, 1, 0, 1, 0, 0]), ("morning", [1, 1, 1, 0, 0, 0])):

@@ -27,10 +27,12 @@
   document.documentElement.className = 'js'
   if (new URLSearchParams(location.search).get('lang') === 'en') document.documentElement.lang = 'en'
 </script>
-<link rel="stylesheet" href="assets/ui/atlas.css?v=5">
+<link rel="stylesheet" href="assets/ui/atlas.css?v=6">
 <link rel="stylesheet" href="assets/ui/tram.css?v=5">
+<link rel="stylesheet" href="assets/ui/camera.css?v=6">
+<script defer src="assets/ui/camera.js?v=6"></script>
 <script defer src="assets/ui/tram.js?v=5"></script>
-<script defer src="assets/ui/atlas.js?v=5"></script>
+<script defer src="assets/ui/atlas.js?v=6"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="sprite"><defs>
@@ -189,12 +191,15 @@
             <span><svg class="ic ic-slide" aria-hidden="true"><use href="#i-slide"></use></svg> <span lang="zh-CN" class="zh">滑动分界线</span><span lang="en" class="en">Drag to reveal</span></span>
             <button data-action="reality"><span lang="zh-CN" class="zh">实景</span><span lang="en" class="en">Photo</span></button>
           </div>
-          <figcaption id="credit"></figcaption>
+          <figcaption class="photo-pair-line">
+            <span id="credit"></span>
+            <button class="open-finder" type="button" data-action="finder" aria-haspopup="dialog"><img src="assets/art/camera.svg" width="68" height="46" alt=""><span lang="zh-CN" class="zh">一起取景</span><span lang="en" class="en">Frame a shot</span></button>
+          </figcaption>
         </figure>
         <div class="station">
           <p class="smallhead"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span lang="zh-CN" class="zh">微光的随行笔记</span><span lang="en" class="en">Glimmer’s notebook</span></p>
           <p id="voice" aria-live="polite"></p>
-          <button class="next-photo" data-action="exposure"><svg class="ic ic-camera" aria-hidden="true"><use href="#i-camera"></use></svg><span id="photo-change"></span><span class="counter"></span></button>
+          <button class="next-photo" data-action="exposure"><svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg><span id="photo-change"></span><span class="counter"></span></button>
           <div id="sealed" class="sealed">
             <svg class="ic ic-ticket" aria-hidden="true"><use href="#i-ticket"></use></svg> <div><b><span lang="zh-CN" class="zh">傍晚见</span><span lang="en" class="en">See you at dusk</span></b><span><span lang="zh-CN" class="zh">预测已封好 · 抵达后拆开</span><span lang="en" class="en">Prediction sealed · Open on arrival</span></span></div>
             <span class="stamp"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg></span>
@@ -318,6 +323,72 @@
       <button data-action="tram" class="ride-when-ready" aria-haspopup="dialog" hidden><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span lang="zh-CN" class="zh">赶上末班电车</span><span lang="en" class="en">The last tram</span> <svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></button>
       <span class="film-help"><span lang="zh-CN" class="zh">画面为不同日期的实景与插画</span><span lang="en" class="en">Photos from different dates & illustrations</span></span>
     </div>
+  </div>
+</dialog>
+
+<dialog id="finder" aria-labelledby="focus-name">
+  <div class="camera-case">
+    <div class="camera-roof">
+      <div class="camera-logo"><svg class="ic ic-camera" aria-hidden="true"><use href="#i-camera"></use></svg><b id="focus-name">两个人的相机</b></div>
+      <div class="focus-controls">
+        <button class="language" type="button" data-action="language" aria-label="Switch to English" data-label-en="切换至简体中文"><svg class="ic ic-globe" aria-hidden="true"><use href="#i-globe"></use></svg><span lang="zh-CN" class="zh">EN</span><span lang="en" class="en">中文</span></button>
+        <button type="button" id="focus-close" aria-label="收起相机" data-label-en="Put the camera away"><svg class="ic ic-close" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+    </div>
+    <div class="darkroom">
+      <div id="pass-camera" hidden>
+        <img src="assets/art/camera.svg" width="680" height="462" alt="">
+        <h2 tabindex="-1" id="pass-title" aria-describedby="pass-camera-note"></h2>
+        <p id="pass-camera-note"></p>
+        <button type="button" class="primary" id="pass-ready"><span></span><svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></button>
+      </div>
+      <div id="composing">
+        <div class="find-place">
+          <p><span id="negative-number"></span><b id="shot-place"></b></p>
+          <div id="camera-mode" role="group" aria-label="选择拍档" data-label-en="Choose a companion">
+            <button type="button" id="with-light" aria-pressed="true"></button>
+            <button type="button" id="with-friend" aria-pressed="false"></button>
+          </div>
+          <span class="exposed" hidden></span>
+        </div>
+        <figure class="glass-plate">
+          <div class="camera-stage">
+            <div id="whole-plate">
+              <img id="focus-image" alt="" draggable="false">
+              <div id="frame-mask" aria-hidden="true"><span></span><i></i></div>
+              <div id="our-frames" aria-hidden="true" hidden><span></span><span></span></div>
+              <button type="button" id="focus-pick" aria-label="方向键取景，回车拍下" data-label-en="Move with arrow keys and press Enter to take a shot" aria-describedby="shot-place frame-title focus-image focus-position"></button>
+            </div>
+            <div class="prints-39" hidden>
+              <div class="paper-holder"><div class="kept-print"><div class="paper-detail"><img alt="" draggable="false"></div><b></b></div></div>
+              <div class="paper-holder"><div class="kept-print"><div class="paper-detail"><img alt="" draggable="false"></div><b></b></div></div>
+            </div>
+            <p id="camera-fault" role="status" hidden></p>
+          </div>
+          <figcaption id="camera-credit"></figcaption>
+        </figure>
+        <div class="focus-letter">
+          <p class="camera-byline"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg><span></span></p>
+          <h2 tabindex="-1" id="frame-title" aria-describedby="camera-hint"></h2>
+          <p id="camera-hint" aria-live="polite"></p>
+          <div id="first-controls">
+            <button type="button" id="shutter"><span class="press-circle" aria-hidden="true"></span><b></b></button>
+            <button type="button" id="recentre" class="little-action"><svg class="ic ic-restart" aria-hidden="true"><use href="#i-restart"></use></svg><span></span></button>
+          </div>
+          <div id="after-shot" hidden>
+            <button type="button" class="primary" id="lay-out"><svg class="ic ic-slide" aria-hidden="true"><use href="#i-slide"></use></svg><span></span></button>
+            <button type="button" class="little-action" id="retake"><svg class="ic ic-restart" aria-hidden="true"><use href="#i-restart"></use></svg><span></span></button>
+          </div>
+          <p id="focus-limits"></p>
+        </div>
+        <div id="roll" role="group" aria-label="翻看十张函馆照片" data-label-en="Browse ten photographs of Hakodate">
+          <button type="button" id="roll-left" aria-label="上一张风景" data-label-en="Previous view"><svg class="ic ic-prev" aria-hidden="true"><use href="#i-prev"></use></svg></button>
+          <div id="contacts"></div>
+          <button type="button" id="roll-right" aria-label="下一张风景" data-label-en="Next view"><svg class="ic ic-next" aria-hidden="true"><use href="#i-next"></use></svg></button>
+        </div>
+      </div>
+    </div>
+    <span class="sr" role="status" id="focus-position"></span>
   </div>
 </dialog>
 
@@ -609,9 +680,32 @@
 <li><span lang="zh-CN" class="zh">39 号车厢 · 2010</span><span lang="en" class="en">Car 39 interior · 2010</span> · <a href="https://commons.wikimedia.org/wiki/File:Hakodate30_39inside01.JPG" target="_blank" rel="noopener">221.20</a> · <span lang="zh-CN" class="zh">作者释入公有领域</span><span lang="en" class="en">Released into the public domain</span></li>
 <li><span lang="zh-CN" class="zh">39 号电车 · 2019</span><span lang="en" class="en">Car 39 exterior · 2019</span> · <a href="https://commons.wikimedia.org/wiki/File:Hakodate_city_car_39_in_Komaba-syako_mae.jpg" target="_blank" rel="noopener">Kuroc622</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a></li></ul>
         <p><span lang="zh-CN" class="zh">声景为浏览器实时合成。原创代码采用 MIT。项目原创插画、文字和视觉设计保留权利。可个人保存行程明信片和双人票。字体子集使用 SIL OFL 1.1。</span><span lang="en" class="en">Sound is synthesised in the browser. Original code is MIT-licensed. Original illustrations, writing and visual design are reserved. You may keep your postcard and paired tickets for personal use. Font subsets use SIL OFL 1.1.</span></p>
-        <p><span lang="zh-CN" class="zh">网站由 GitHub Pages 托管，静态请求受其隐私政策约束。没有分析脚本、登录、表单或站内存储。</span><span lang="en" class="en">GitHub Pages serves the site under its own privacy policies. We use no analytics scripts, login, forms or browser storage.</span></p>
+        <p><span lang="zh-CN" class="zh">网站由 GitHub Pages 托管，静态请求受其隐私政策约束。本站没有分析脚本、登录、表单或站内存储。相机只在图中取景，换图或收起即清除方框。讨论区在 GitHub，留言公开。</span><span lang="en" class="en">GitHub Pages serves the site under its own privacy policies. We use no analytics scripts, login, forms or browser storage. The camera frames the pictures on the site. Changing photos or closing the camera clears both frames. GitHub discussions are public.</span></p>
         <p><a href="https://github.com/VelVet8418/TouristSimBench-Atlas/blob/main/RIGHTS.md" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">授权与完整署名</span><span lang="en" class="en">Rights & full credits</span> <svg class="ic ic-link" aria-hidden="true"><use href="#i-link"></use></svg></a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">托管隐私政策</span><span lang="en" class="en">Hosting privacy</span></a></p>
       </details>
+    </div>
+  </div>
+</section>
+<section id="post-office" aria-labelledby="letters-title">
+  <div class="wrap waterfront">
+    <div class="wharf-copy">
+      <p class="smallhead"><svg class="ic ic-mail" aria-hidden="true"><use href="#i-mail"></use></svg><span lang="zh-CN" class="zh">海边邮筒 · 微光来信</span><span lang="en" class="en">Letters from Glimmer</span></p>
+      <h2 id="letters-title"><span lang="zh-CN" class="zh">给下一位旅人，<br>留一句暗号。</span><span lang="en" class="en">Leave a clue for<br>the next traveller.</span></h2>
+      <div id="sealed-note" aria-live="polite" aria-atomic="true">
+        <p class="note-place"><span lang="zh-CN" class="zh">末班电车</span><span lang="en" class="en">The last tram</span></p>
+        <blockquote><span lang="zh-CN" class="zh">靠窗坐。画完最后一笔，先别走。</span><span lang="en" class="en">Take the window seat. When you finish the last stroke, stay a little longer.</span></blockquote>
+      </div>
+      <div class="quay-links">
+        <a class="primary" href="https://github.com/VelVet8418/TouristSimBench-Atlas/discussions/1" target="_blank" rel="noopener noreferrer"><span lang="zh-CN" class="zh">去留言簿</span><span lang="en" class="en">Guestbook</span><svg class="ic ic-link" aria-hidden="true"><use href="#i-link"></use></svg></a>
+        <a href="https://github.com/VelVet8418/TouristSimBench-Atlas/discussions/2" target="_blank" rel="noopener noreferrer"><span lang="zh-CN" class="zh">从一个反例聊起</span><span lang="en" class="en">Challenge a result</span><svg class="ic ic-link" aria-hidden="true"><use href="#i-link"></use></svg></a>
+      </div>
+      <p class="wharf-terms"><a href="https://github.com/VelVet8418/TouristSimBench-Atlas/discussions" target="_blank" rel="noopener noreferrer"><span lang="zh-CN" class="zh">GitHub 公开讨论区</span><span lang="en" class="en">Public GitHub discussions</span></a><span lang="zh-CN" class="zh">。留言不作研究样本。</span><span lang="en" class="en">. Replies stay out of the study.</span></p>
+    </div>
+    <div class="pillar">
+      <button class="post-tap" id="turn-note" aria-controls="sealed-note" type="button" disabled>
+        <span class="post-picture"><img src="assets/art/postbox.svg" alt="" width="560" height="640"></span>
+        <span class="post-tag needs-js"><span lang="zh-CN" class="zh">再拆一封</span><span lang="en" class="en">Next letter</span><span id="post-no">01 / 04</span><svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></span>
+      </button>
     </div>
   </div>
 </section>

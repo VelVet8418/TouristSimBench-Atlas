@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 给下一位旅人一句暗号 · Leave a clue
+    url: https://github.com/VelVet8418/TouristSimBench-Atlas/discussions/1
+    about: 用自己的话，留一个能在站里找到的小细节。 Share a detail from the story in your own words.
+  - name: 提一个反例 · Share a counterexample
+    url: https://github.com/VelVet8418/TouristSimBench-Atlas/discussions/2
+    about: 从同样猜中八人的例子开始。 Try the eight-hit experiment.
+  - name: 复算答疑 · Reproduction questions
+    url: https://github.com/VelVet8418/TouristSimBench-Atlas/discussions/categories/q-a
+    about: 方法、术语与离线运行。 Ask about methods, terms or local use.

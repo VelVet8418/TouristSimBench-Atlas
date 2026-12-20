@@ -1,0 +1,21 @@
+cff-version: "1.2.0"
+message: "Cite this software for the interactive atlas and synthetic exercises. For the surveys, please cite their original authors and versions as listed in docs/methods.md."
+title: "TouristSimBench Atlas · A day in Hakodate"
+type: software
+authors:
+  - name: "TouristSimBench contributors"
+version: "0.3.0"
+date-released: "2026-12-20"
+repository-code: "https://github.com/VelVet8418/TouristSimBench-Atlas"
+url: "https://velvet8418.github.io/TouristSimBench-Atlas/"
+abstract: >-
+  A bilingual interactive journey and two reproducible synthetic exercises on
+  aggregate counts, probabilistic forecasts, and the attribution of choices to
+  individual travellers. Selected exploratory findings and the sources of the
+  public surveys are documented separately.
+keywords:
+  - computational social science
+  - tourism
+  - probabilistic forecasting
+  - language model evaluation
+  - reproducible research
