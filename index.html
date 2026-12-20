@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2444">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>硅基游客 · 和 AI 同游函馆 | TouristSimBench</title>
+<meta name="description" content="在日本函馆，和一个由光点组成的旅伴同行。拉开插画看实景，再亲手验证，为什么猜对了客流，也可能猜错每一个人。TouristSimBench 探索大语言模型模拟人类行为的边界。">
+<link rel="canonical" href="https://velvet8418.github.io/TouristSimBench-Atlas/">
+<link rel="alternate" hreflang="zh-CN" href="https://velvet8418.github.io/TouristSimBench-Atlas/">
+<link rel="alternate" hreflang="en" href="https://velvet8418.github.io/TouristSimBench-Atlas/?lang=en">
+<meta property="og:title" content="硅基游客 · Silicon Tourists">
+<meta property="og:site_name" content="TouristSimBench">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://velvet8418.github.io/TouristSimBench-Atlas/">
+<meta property="og:description" content="如果 AI 和你同游函馆，它能猜中你的下一站吗？ A journey into the limits of simulating people.">
+<meta property="og:image" content="https://velvet8418.github.io/TouristSimBench-Atlas/assets/share/hakodate.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="函馆夜色下，两位旅客在山顶俯瞰灯火，其中一位由发光的星点构成。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/ui/compass.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/ui/compass.png">
+<script>
+  document.documentElement.className = 'js'
+  if (new URLSearchParams(location.search).get('lang') === 'en') document.documentElement.lang = 'en'
+</script>
+<link rel="stylesheet" href="assets/ui/atlas.css">
+<script defer src="assets/ui/atlas.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="sprite"><defs>
+<symbol id="i-mark" viewBox="0 0 24 24"><path d="M12 1.4c-4.43 0-8 3.48-8 7.85C4 15.35 12 22 12 22s8-6.65 8-12.75c0-4.37-3.57-7.85-8-7.85Z"/><path d="M4.6 12.2 9 7.8l4.25 4.35L16 9.6l3.1 3.2M7.2 15.1h9.6"/><path fill="currentColor" stroke="none" d="M14.2 3.75c.32 1.88.65 2.23 2.55 2.55-1.9.32-2.23.65-2.55 2.55-.32-1.9-.67-2.23-2.55-2.55 1.88-.32 2.23-.67 2.55-2.55Z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0C13.5 9.35 14.65 10.5 24 12 14.65 13.5 13.5 14.65 12 24 10.5 14.65 9.35 13.5 0 12 9.35 10.5 10.5 9.35 12 0Z"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M5.1 18.9 18.9 5.1M6.8 5.1h12.1v12.1"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 2v19m-7-7 7 7 7-7"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 9c0 5.7-8 13-8 13S4 14.7 4 9a8 8 0 0 1 16 0Z"/><circle cx="12" cy="9" r="2.95"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.65"/><path d="M2.4 12h19.2M12 2.35c5.16 5 5.16 14.3 0 19.3-5.16-5-5.16-14.3 0-19.3Z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M8 4h8l2 3h2.6A1.4 1.4 0 0 1 22 8.4v10.1a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5V8.4A1.4 1.4 0 0 1 3.4 7H6Z"/><circle cx="12" cy="13" r="4.35"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M1 12h2m9 9v2m9-11h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21.1 14.2A9.4 9.4 0 0 1 9.8 2.9a9.32 9.32 0 1 0 11.3 11.3Z"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 16.5V21h18v-4.5"/></symbol>
+<symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+<symbol id="i-slide" viewBox="0 0 24 24"><path d="m8.5 6-6 6 6 6m7-12 6 6-6 6"/></symbol>
+<symbol id="i-mountain" viewBox="0 0 24 24"><path d="M1 20 10 4l5 9 3-5 5 12H1ZM6.1 11l3.25.95 2.1-2.15 2.6 1.45"/></symbol>
+<symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 8q2.5-3.8 5 0t5 0 5 0 5 0M2 15q2.5-3.8 5 0t5 0 5 0 5 0"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 5h20v5a2 2 0 1 0 0 4v5H2v-5a2 2 0 1 0 0-4ZM15.5 6.5v1.3m0 3.6v1.3m0 3.5v1.3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2.4-2.8-6.1-2.9-10-1v14c3.9-1.9 7.6-1.8 10 1 2.4-2.8 6.1-2.9 10-1V5c-3.9-1.9-7.6-1.8-10 1Zm0 0v14"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M2 5h20v14H2zm0 0 10 8L22 5"/></symbol>
+<symbol id="i-github" viewBox="0 0 24 24"><path d="M8.5 21.5v-3.4c-3.6 1.45-4.25-2.25-5.5-2.3M15.5 21.5v-3.7c0-1.35-.35-1.85-1-2.4 4.7-.5 6.05-2.8 6.05-6.1 0-1.52-.55-2.65-1.45-3.55.1-.45.55-1.82-.21-3.38-1.15-.15-2.85.75-3.84 1.43a14 14 0 0 0-6.1 0c-.99-.68-2.69-1.58-3.84-1.43-.76 1.56-.31 2.93-.21 3.38-.9.9-1.45 2.03-1.45 3.55 0 3.3 1.35 5.6 6.05 6.1-.65.55-1 1.05-1 2.4"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.25"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+</defs></svg>
+<a class="skip" href="#journey"><span lang="zh-CN" class="zh">跳至旅行实验</span><span lang="en" class="en">Skip to the journey</span></a>
+<main>
+<section class="hero" aria-labelledby="title">
+  <picture class="sky">
+    <source media="(max-aspect-ratio: 11/10)" srcset="assets/art/overlook-tall.webp">
+    <source media="(max-width: 1600px) and (max-resolution: 1.1dppx)" srcset="assets/art/overlook-small.webp">
+    <img src="assets/art/overlook.webp" width="2480" height="1550" fetchpriority="high" alt="函馆山上，一位红围巾旅客与光点组成的旅伴并肩远眺灯火。" data-alt-en="A traveller in a red scarf overlooks Hakodate with a companion made of light.">
+  </picture>
+  <div class="shade"></div>
+  <canvas id="fireflies" aria-hidden="true"></canvas>
+  <header class="mast">
+    <a href="#top" class="brand"><svg class="ic ic-mark" aria-hidden="true"><use href="#i-mark"></use></svg>TouristSimBench</a>
+    <nav id="nav" aria-label="主导航" data-label-en="Main navigation">
+      <a href="#journey"><span lang="zh-CN" class="zh">同行实验</span><span lang="en" class="en">Journey</span></a>
+      <a href="#matches"><span lang="zh-CN" class="zh">十二位旅客</span><span lang="en" class="en">Twelve travellers</span></a>
+      <a href="#fieldnotes"><span lang="zh-CN" class="zh">研究手记</span><span lang="en" class="en">Field notes</span></a>
+      <a href="#sources"><span lang="zh-CN" class="zh">方法与来源</span><span lang="en" class="en">Methods</span></a>
+      <a class="mobile-repo" href="https://github.com/VelVet8418/TouristSimBench-Atlas" target="_blank" rel="noopener">GitHub <svg class="ic ic-link" aria-hidden="true"><use href="#i-link"></use></svg></a>
+    </nav>
+    <div class="tools">
+      <button class="language" data-action="language" aria-label="Switch to English" data-label-en="切换至简体中文"><svg class="ic ic-globe" aria-hidden="true"><use href="#i-globe"></use></svg><span lang="zh-CN" class="zh">EN</span><span lang="en" class="en">中文</span></button>
+      <a href="https://github.com/VelVet8418/TouristSimBench-Atlas" target="_blank" rel="noopener" class="repo"><svg class="ic ic-github" aria-hidden="true"><use href="#i-github"></use></svg>GitHub <svg class="ic ic-link" aria-hidden="true"><use href="#i-link"></use></svg></a>
+      <button class="menu" data-action="menu" aria-controls="nav" aria-expanded="false" aria-label="目录" data-label-en="Menu"><svg class="ic ic-menu" aria-hidden="true"><use href="#i-menu"></use></svg><svg class="ic ic-close" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+  </header>
+  <div class="opening">
+    <p class="kicker"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span lang="zh-CN" class="zh">Silicon Tourists</span><span lang="en" class="en">硅基游客</span></p>
+    <h1 id="title"><span lang="zh-CN" class="zh">硅基游客</span><span lang="en" class="en">Silicon Tourists</span></h1>
+    <p class="question"><span lang="zh-CN" class="zh">如果 AI 和你同游函馆，<br>它能猜中你的下一站吗？</span><span lang="en" class="en">If AI came with you to Hakodate,<br>could it guess your next stop?</span></p>
+    <a class="primary depart" href="#journey"><span lang="zh-CN" class="zh">开始旅程</span><span lang="en" class="en">Start the journey</span> <svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></a>
+  </div>
+  <div class="hero-base">
+    <div class="place"><svg class="ic ic-pin" aria-hidden="true"><use href="#i-pin"></use></svg><span><span lang="zh-CN" class="zh">日本 · 函馆山</span><span lang="en" class="en">Mt. Hakodate, Japan</span></span><small>41°45′ N &nbsp; 140°42′ E</small></div>
+    <a class="descend" href="#journey" aria-label="向下探索" data-label-en="Scroll to explore"><svg class="ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg></a>
+    <button class="sound" data-action="audio" aria-pressed="false">
+      <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="when-off"><span lang="zh-CN" class="zh">开启声景</span><span lang="en" class="en">Sound on</span></span><span class="when-on"><span lang="zh-CN" class="zh">关闭声景</span><span lang="en" class="en">Sound off</span></span>
+    </button>
+  </div>
+</section>
+
+<div class="ribbon needs-js">
+  <div class="rail-top">
+    <a class="brand" href="#top" aria-label="TouristSimBench"><svg class="ic ic-mark" aria-hidden="true"><use href="#i-mark"></use></svg><span>TouristSimBench</span></a>
+    <div class="index" role="navigation" aria-label="章节" data-label-en="Chapters">
+      <a href="#journey"><span lang="zh-CN" class="zh">同行</span><span lang="en" class="en">Walk</span></a><a href="#matches"><span lang="zh-CN" class="zh">配对</span><span lang="en" class="en">Match</span></a><a href="#fieldnotes"><span lang="zh-CN" class="zh">手记</span><span lang="en" class="en">Notes</span></a>
+    </div>
+    <div class="ribbon-tools">
+      <button class="sound" data-action="audio" aria-pressed="false" aria-label="声景" data-label-en="Soundscape"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+      <button class="language" data-action="language" aria-label="Switch to English" data-label-en="切换至简体中文"><span lang="zh-CN" class="zh">EN</span><span lang="en" class="en">中文</span></button>
+    </div>
+  </div>
+  <div class="thread" aria-hidden="true"></div>
+</div>
+<div class="notice sr" role="status"></div>
+<noscript><div class="fallback wrap">同行演示需要 JavaScript。下方可以直接阅读研究手记和<a href="#sources">资料来源</a>。 <span lang="en">The interactive story needs JavaScript. <a href="?lang=en#sources">Sources</a> and the <a href="https://github.com/VelVet8418/TouristSimBench-Atlas">bilingual repository</a> are also available.</span></div></noscript>
+
+<section id="journey" class="paper chapter" aria-labelledby="walk-title">
+  <div class="wrap">
+    <div class="chapter-line"><span class="chapter-no">01</span><span><span lang="zh-CN" class="zh">函馆一日</span><span lang="en" class="en">A day in Hakodate</span></span><span class="rule"></span>
+      <span id="step" class="needs-js"></span>
+    </div>
+    <div id="itinerary">
+      <div class="footpath needs-js" aria-hidden="true">
+        <span class="foot-start"></span><span class="foot-end"></span>
+        <span class="walkers">
+          <svg viewBox="0 0 70 40" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <g id="hiker" stroke="currentColor" stroke-width="3">
+              <circle cx="14" cy="7" r="4" fill="currentColor" stroke-width="1"/>
+              <path d="M14 14l-2 9" stroke-width="6"/>
+              <path d="M6 13 4 21M16 15l3 6 6-2M11 23l7 5 4 8M12 23l-3 7-7 4"/>
+              <path d="M14 12 3 10" stroke="#dc562d" stroke-width="2.4"/>
+            </g>
+            <g transform="translate(35 0)" stroke="currentColor" stroke-width="2.3" stroke-dasharray=".35 4">
+              <circle cx="14" cy="7" r="4" stroke-dasharray=".35 2.6"/>
+              <path d="m14 13-3 10M6 13 4 21M16 15l3 6 6-2M11 23l7 5 4 8M12 23l-3 7-7 4"/>
+              <path d="M14 12 3 10-2 8M-2 15h-6"/>
+            </g>
+          </svg>
+        </span>
+      </div>
+      <div class="walk-top">
+        <h2 id="walk-title" tabindex="-1"><span lang="zh-CN" class="zh">天刚亮，先去哪儿？</span><span lang="en" class="en">Where do we start?</span></h2>
+        <p id="walk-intro"><span lang="zh-CN" class="zh">我叫微光，是你的模拟旅伴。你选第一站，我来猜傍晚我们会在哪儿碰面。</span><span lang="en" class="en">I’m Glimmer, your simulated companion. Pick a first stop and I’ll guess where we’ll meet this evening.</span></p>
+      </div>
+      <div id="choices" class="choices needs-js">
+        <button class="print" data-place="market">
+          <span class="print-art"><img src="assets/art/market.webp" width="1248" height="780" alt="" fetchpriority="low"></span>
+          <span class="print-copy"><span><strong><span lang="zh-CN" class="zh">逛函馆朝市</span><span lang="en" class="en">Browse the morning market</span></strong><span class="caption"><span lang="zh-CN" class="zh">红灯笼下，找一碗刚上桌的海鲜饭。</span><span lang="en" class="en">Follow the lanterns to a bowl of fresh seafood.</span></span></span><span class="choose"><svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></span></span>
+        </button>
+        <button class="print" data-place="slope">
+          <span class="print-art"><img src="assets/art/slope.webp" width="1248" height="780" alt="" fetchpriority="low"></span>
+          <span class="print-copy"><span><strong><span lang="zh-CN" class="zh">走过八幡坂</span><span lang="en" class="en">Walk Hachiman-zaka</span></strong><span class="caption"><span lang="zh-CN" class="zh">等电车驶过，沿着坡道望向大海。</span><span lang="en" class="en">Let the tram pass and look downhill to the sea.</span></span></span><span class="choose"><svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></span></span>
+        </button>
+        <button class="print" data-place="summit" hidden>
+          <span class="print-art"><img src="assets/art/summit.webp" width="1248" height="780" alt="" fetchpriority="low"></span>
+          <span class="print-copy"><span><strong><span lang="zh-CN" class="zh">缆车上山</span><span lang="en" class="en">Ride to the summit</span></strong><span class="caption"><span lang="zh-CN" class="zh">从函馆山顶，看两片海之间的灯一点点亮起来。</span><span lang="en" class="en">Watch the city light up between two seas.</span></span></span><span class="choose"><svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></span></span>
+        </button>
+        <button class="print" data-place="harbor" hidden>
+          <span class="print-art"><img src="assets/art/harbor.webp" width="1248" height="780" alt="" fetchpriority="low"></span>
+          <span class="print-copy"><span><strong><span lang="zh-CN" class="zh">留在港边</span><span lang="en" class="en">Stay by the harbour</span></strong><span class="caption"><span lang="zh-CN" class="zh">沿着金森红砖仓库慢慢走，听一声远处的汽笛。</span><span lang="en" class="en">Walk past the Kanemori warehouses as a ship sounds its horn.</span></span></span><span class="choose"><svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></span></span>
+        </button>
+      </div>
+      <div id="arrival" class="arrival needs-js" hidden>
+        <figure class="sight">
+          <div id="lens" class="lens">
+            <div class="plate-back"></div>
+            <div class="plate-front"></div>
+            <span class="edge" aria-hidden="true"><span><svg class="ic ic-slide" aria-hidden="true"><use href="#i-slide"></use></svg></span></span>
+            <input type="range" min="0" max="100" value="58" id="develop" aria-label="拖动看照片与插画" data-label-en="Reveal the photograph beneath the illustration">
+          </div>
+          <div class="lens-actions">
+            <button data-action="drawing"><span lang="zh-CN" class="zh">插画</span><span lang="en" class="en">Drawing</span></button>
+            <span><svg class="ic ic-slide" aria-hidden="true"><use href="#i-slide"></use></svg> <span lang="zh-CN" class="zh">滑动分界线</span><span lang="en" class="en">Drag to reveal</span></span>
+            <button data-action="reality"><span lang="zh-CN" class="zh">实景</span><span lang="en" class="en">Photo</span></button>
+          </div>
+          <figcaption id="credit"></figcaption>
+        </figure>
+        <div class="station">
+          <p class="smallhead"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span lang="zh-CN" class="zh">微光的随行笔记</span><span lang="en" class="en">Glimmer’s notebook</span></p>
+          <p id="voice" aria-live="polite"></p>
+          <button class="next-photo" data-action="exposure"><svg class="ic ic-camera" aria-hidden="true"><use href="#i-camera"></use></svg><span id="photo-change"></span><span class="counter"></span></button>
+          <div id="sealed" class="sealed">
+            <svg class="ic ic-ticket" aria-hidden="true"><use href="#i-ticket"></use></svg> <div><b><span lang="zh-CN" class="zh">傍晚见</span><span lang="en" class="en">See you at dusk</span></b><span><span lang="zh-CN" class="zh">预测已封好 · 抵达后拆开</span><span lang="en" class="en">Prediction sealed · Open on arrival</span></span></div>
+            <span class="stamp"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg></span>
+          </div>
+          <button class="primary solid" data-action="advance"><span id="advance"></span><svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></button>
+        </div>
+      </div>
+      <div id="souvenir" class="souvenir needs-js" hidden>
+        <div class="post">
+          <button class="peek" data-action="peek" aria-label="放大查看明信片" data-label-en="View the postcard at full size">
+            <canvas width="1800" height="1190" id="postcard" role="img" aria-label="你的函馆旅行明信片" data-label-en="Your illustrated Hakodate postcard"></canvas>
+          </button>
+          <div class="keepsakes">
+            <button data-action="film" class="playtrip"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"></use></svg> <span lang="zh-CN" class="zh">回放这一天</span><span lang="en" class="en">Relive our day</span></button>
+            <button data-action="save" class="textlink"><svg class="ic ic-save" aria-hidden="true"><use href="#i-save"></use></svg><span lang="zh-CN" class="zh">保存明信片</span><span lang="en" class="en">Save postcard</span></button>
+          </div>
+        </div>
+        <div class="reveal">
+          <p class="smallhead"><svg class="ic ic-ticket" aria-hidden="true"><use href="#i-ticket"></use></svg><span lang="zh-CN" class="zh">车票背面的预测</span><span lang="en" class="en">On the back of the ticket</span></p>
+          <h3 id="forecast"></h3>
+          <p id="explanation"></p>
+          <p class="aside"><span lang="zh-CN" class="zh">微光遵守固定规则，没见过其他旅客，也没有在线调用 AI。一次猜对能说明它了解你吗？</span><span lang="en" class="en">Glimmer uses a fixed rule, with no data from other visitors or live AI. Could a single guess show that it knows you?</span></p>
+          <a class="primary solid" href="#matches"><span lang="zh-CN" class="zh">遇见十二位旅客</span><span lang="en" class="en">Meet twelve travellers</span><svg class="ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg></a>
+        </div>
+      </div>
+      <div class="walk-bottom">
+        <p><span lang="zh-CN" class="zh">微光按固定规则猜测，不调用在线 AI。你的选择仅留在本页。插画为想象场景，实景照片摄于不同日期。</span><span lang="en" class="en">Glimmer follows a fixed rule without live AI. Choices stay on this page. Drawings are imagined. Photos come from different dates.</span></p>
+        <div class="rewind needs-js"><button class="textlink" data-action="back" hidden><span lang="zh-CN" class="zh">回上一步</span><span lang="en" class="en">Go back</span></button>
+        <button class="textlink" data-action="restart" hidden><svg class="ic ic-restart" aria-hidden="true"><use href="#i-restart"></use></svg><span lang="zh-CN" class="zh">重新出发</span><span lang="en" class="en">Start over</span></button></div>
+      </div>
+    </div>
+    <div class="skip-on"><a href="#matches" class="textlink"><span lang="zh-CN" class="zh">跳到配对实验</span><span lang="en" class="en">Skip to the matching experiment</span><svg class="ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg></a></div>
+  </div>
+</section>
+<dialog id="post-view">
+  <button class="close" data-action="close" aria-label="关闭明信片" data-label-en="Close postcard"><svg class="ic ic-close" aria-hidden="true"><use href="#i-close"></use></svg></button>
+  <img alt="函馆明信片" data-alt-en="Hakodate postcard">
+  <button class="primary" data-action="save"><span lang="zh-CN" class="zh">保存明信片</span><span lang="en" class="en">Save postcard</span> <svg class="ic ic-save" aria-hidden="true"><use href="#i-save"></use></svg></button>
+</dialog>
+
+<dialog id="film" aria-label="回放这一天" data-label-en="Relive our day">
+  <div id="film-scene"></div>
+  <div class="film-glass"></div>
+  <div class="film-top">
+    <span><svg class="ic ic-mark" aria-hidden="true"><use href="#i-mark"></use></svg> TouristSimBench</span>
+    <div class="film-settings">
+      <button class="sound" data-action="audio" aria-pressed="false" aria-label="声景" data-label-en="Soundscape">
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="when-off"><span lang="zh-CN" class="zh">开启声景</span><span lang="en" class="en">Sound on</span></span><span class="when-on"><span lang="zh-CN" class="zh">关闭声景</span><span lang="en" class="en">Sound off</span></span>
+      </button>
+      <button data-action="leave" aria-label="关闭回放" data-label-en="Close replay"><svg class="ic ic-close" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+  </div>
+  <div class="film-script">
+    <p class="smallhead"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span id="film-place"></span></p>
+    <p id="film-line" aria-live="polite"></p>
+    <p id="film-credit"></p>
+  </div>
+  <div class="film-control">
+    <div id="film-bar"></div>
+    <div class="transport">
+      <span class="tape"><span lang="zh-CN" class="zh">随行放映室</span><span lang="en" class="en">Travel diary</span> <span class="film-no"></span></span>
+      <div>
+        <button data-action="prev" aria-label="上一幕" data-label-en="Previous scene"><svg class="ic ic-prev" aria-hidden="true"><use href="#i-prev"></use></svg></button>
+        <button data-action="play" aria-label="播放" data-label-en="Play"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"></use></svg><svg class="ic ic-pause" aria-hidden="true"><use href="#i-pause"></use></svg><svg class="ic ic-restart" aria-hidden="true"><use href="#i-restart"></use></svg></button>
+        <button data-action="next" aria-label="下一幕" data-label-en="Next scene"><svg class="ic ic-next" aria-hidden="true"><use href="#i-next"></use></svg></button>
+      </div>
+      <span class="film-help"><span lang="zh-CN" class="zh">画面为不同日期的实景与插画</span><span lang="en" class="en">Photos from different dates & illustrations</span></span>
+    </div>
+  </div>
+</dialog>
+
+<section id="matches" class="chapter night" aria-labelledby="match-title">
+  <div class="wrap">
+    <div class="chapter-line"><span class="chapter-no">02</span><span><span lang="zh-CN" class="zh">十二位旅客</span><span lang="en" class="en">Twelve travellers</span></span><span class="rule"></span><span><span lang="zh-CN" class="zh">虚构实验</span><span lang="en" class="en">Fictional experiment</span></span></div>
+    <div class="walk-top">
+      <h2 id="match-title"><span lang="zh-CN" class="zh">总数全对，能猜错几人？</span><span lang="en" class="en">Perfect totals. How many people could we get wrong?</span></h2>
+      <p><span lang="zh-CN" class="zh">上午两处各去了六人。微光猜，逛朝市的人会上山，走坡道的人会去港边。试着交换他们傍晚的去向。</span><span lang="en" class="en">Six people visited each place. Glimmer expects the market group at the summit and the slope group at the harbour. Swap their evening destinations.</span></p>
+    </div>
+    <div class="match-grid needs-js">
+      <div class="loom">
+        <div class="times"><span><svg class="ic ic-sun" aria-hidden="true"><use href="#i-sun"></use></svg>08:00</span><span class="instruction"><span lang="zh-CN" class="zh">点选编号追踪一位旅客</span><span lang="en" class="en">Pick a number to follow someone</span></span><span>18:00<svg class="ic ic-moon" aria-hidden="true"><use href="#i-moon"></use></svg></span></div>
+        <div class="routes">
+          <div class="side start"><span><span lang="zh-CN" class="zh">朝市</span><span lang="en" class="en">Market</span><b>6</b></span><span><span lang="zh-CN" class="zh">坡道</span><span lang="en" class="en">Slope</span><b>6</b></span></div>
+          <div id="traces">
+            <svg id="threads" viewBox="0 0 400 360" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div id="starts"></div><div id="stops" aria-hidden="true"></div>
+          </div>
+          <div class="side stop"><span><span lang="zh-CN" class="zh">山顶</span><span lang="en" class="en">Summit</span><b>6</b></span><span><span lang="zh-CN" class="zh">港边</span><span lang="en" class="en">Harbour</span><b>6</b></span></div>
+        </div>
+        <p id="traveller" role="status"></p>
+      </div>
+      <div class="controls">
+        <p class="tiny"><span lang="zh-CN" class="zh">逐人猜对</span><span lang="en" class="en">Correct guesses</span></p>
+        <div class="tick"><output for="swap" id="hits">12</output><span>/ 12</span></div>
+        <p id="narrative" aria-live="polite"></p>
+        <div class="scrub">
+          <div class="range-head"><label for="swap"><span lang="zh-CN" class="zh">交换傍晚去向</span><span lang="en" class="en">Evening swaps</span></label><span id="swap-count"></span></div>
+          <div class="slider">
+            <button data-action="less" aria-label="少交换一对" data-label-en="Swap one fewer pair"><svg class="ic ic-minus" aria-hidden="true"><use href="#i-minus"></use></svg></button>
+            <input id="swap" type="range" min="0" max="6" step="1" value="0">
+            <button data-action="more" aria-label="多交换一对" data-label-en="Swap one more pair"><svg class="ic ic-plus" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+          </div>
+          <div class="ends"><button data-action="none"><span lang="zh-CN" class="zh">都不换</span><span lang="en" class="en">No swaps</span></button><button data-action="all"><span lang="zh-CN" class="zh">全部交换</span><span lang="en" class="en">Swap all</span></button></div>
+        </div>
+        <div class="comparison">
+          <span><span lang="zh-CN" class="zh">微光的 Brier 损失</span><span lang="en" class="en">Glimmer’s Brier loss</span> <b id="brier">0.04</b></span>
+          <span><span lang="zh-CN" class="zh">人人报 50%</span><span lang="en" class="en">Always 50%</span> <b>0.25</b></span>
+        </div>
+        <p id="vs-flat"></p>
+      </div>
+    </div>
+    <details class="math">
+      <summary><span lang="zh-CN" class="zh">为什么两处客流始终各占一半？</span><span lang="en" class="en">Why does each stop always get half the visitors?</span><span class="toggle"><svg class="ic ic-plus" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary>
+      <p><span lang="zh-CN" class="zh">每次挑两个早晨去向不同的人，互换他们的傍晚去向，每人最多换一次。交换 k 对，命中数就是 12 − 2k。两处始终各有 6 人，哪怕 12 人全猜错。</span><span lang="en" class="en">Each swap trades evenings between two people from different morning groups. Nobody swaps twice. With k swaps the rule gets 12 − 2k right. Both places still get six visitors, even with all 12 guesses wrong.</span></p>
+      <p><span lang="zh-CN" class="zh">朝市组的上山概率设为 80%，坡道组为 20%。上山记 1，去港边记 0，逐人把预测概率与结果之差平方，再取均值，得到 Brier 损失 0.04 + 0.10k。损失越小越好。</span><span lang="en" class="en">Glimmer assigns an 80% summit probability to market visitors and 20% to slope visitors. Code the summit as 1 and the harbour as 0. Average each person’s squared probability error for a Brier loss of 0.04 + 0.10k. Lower is better.</span></p>
+      <p><span lang="zh-CN" class="zh">当前共有</span><span lang="en" class="en">Possible evening assignments at this setting</span> <strong id="ways">1</strong> <span lang="zh-CN" class="zh">种傍晚分配，图上只画出其中一种。假设全部 924 种分配等可能，微光的平均损失为 0.34。等可能仅是演示假设。</span><span lang="en" class="en">in all. The diagram shows one of them. Giving all 924 assignments equal weight yields a mean loss of 0.34. Equal weighting is a teaching assumption.</span></p>
+      <a class="textlink" href="https://github.com/VelVet8418/TouristSimBench-Atlas/tree/main/benchmark" rel="noopener" target="_blank"><span lang="zh-CN" class="zh">用 Python 枚举分配</span><span lang="en" class="en">Enumerate the assignments in Python</span><svg class="ic ic-link" aria-hidden="true"><use href="#i-link"></use></svg></a>
+    </details>
+    <a class="notes-link" href="#fieldnotes"><span lang="zh-CN" class="zh">如果换成真实调查呢？</span><span lang="en" class="en">What about real surveys?</span><svg class="ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg></a>
+  </div>
+</section>
+
+<section id="fieldnotes" class="chapter paper" aria-labelledby="notes-title">
+  <div class="wrap">
+    <div class="chapter-line"><span class="chapter-no">03</span><span><span lang="zh-CN" class="zh">研究手记</span><span lang="en" class="en">Field notes</span></span><span class="rule"></span><span><span lang="zh-CN" class="zh">真实调查 · 二次分析</span><span lang="en" class="en">Survey evidence</span></span></div>
+    <div class="walk-top">
+      <h2 id="notes-title"><span lang="zh-CN" class="zh">回到真实旅客身上。</span><span lang="en" class="en">Back to real travellers.</span></h2>
+      <p><span lang="zh-CN" class="zh">TouristSimBench 研究大语言模型能在多大程度上模拟人类行为。下面的数字来自公开调查的二次分析，和上面的虚构故事彼此独立。</span><span lang="en" class="en">TouristSimBench studies how well large language models simulate human behaviour. The figures below are new analyses of public surveys, independent of your fictional trip.</span></p>
+    </div>
+    <div class="tabs needs-js" role="tablist" aria-label="研究手记" data-label-en="Field notes">
+      <button id="t1" role="tab" aria-selected="true" aria-controls="people"><span lang="zh-CN" class="zh">个体与群体</span><span lang="en" class="en">Individuals</span></button>
+      <button id="t2" role="tab" aria-selected="false" aria-controls="facts" tabindex="-1"><span lang="zh-CN" class="zh">目的地知识</span><span lang="en" class="en">Knowledge</span></button>
+      <button id="t3" role="tab" aria-selected="false" aria-controls="time" tabindex="-1"><span lang="zh-CN" class="zh">跨期验证</span><span lang="en" class="en">Across years</span></button>
+    </div>
+    <article id="people" role="tabpanel" tabindex="0" aria-labelledby="t1" class="leaf">
+      <div class="story">
+        <p class="smallhead"><svg class="ic ic-pin" aria-hidden="true"><use href="#i-pin"></use></svg><span lang="zh-CN" class="zh">日本 · 函馆</span><span lang="en" class="en">Hakodate, Japan</span></p>
+        <h3><span lang="zh-CN" class="zh">每题人数不变，六轮答案还合得上吗？</span><span lang="en" class="en">Which answers belong together?</span></h3>
+        <p><span lang="zh-CN" class="zh">我们看了 384 位游客在 11 轮中的后六轮回答。他们每轮从五项中选出相对最好和最差的一项。有多少人可以各用一张固定、不并列的 11 项偏好排序，解释自己的六次选择？</span><span lang="en" class="en">We used the final six of eleven rounds. Each of 384 visitors chose the best and worst among five items each time. How many visitors’ choices fit their own fixed, strict ranking of all 11 items?</span></p>
+        <p><span lang="zh-CN" class="zh">原记录中有 149 人符合。若每轮每一种最好和最差组合的人数都原样保留，只改变各轮之间的配对，符合人数可以是 0 到 384 的任一整数。</span><span lang="en" class="en">The observed count was 149. Preserve every round’s best–worst pair counts and reconnect answers across rounds. Every integer from 0 to 384 is attainable.</span></p>
+        <p class="aside"><span lang="zh-CN" class="zh">只对这份题本和这些人数成立。符合排序不代表是真人，偏好随情境变化也很正常。</span><span lang="en" class="en">A property of this questionnaire and its particular totals. People may change preferences with context. Consistency cannot certify a human response.</span></p>
+      </div>
+      <figure class="ink-figure" id="dots-figure">
+        <div class="figure-head"><span lang="zh-CN" class="zh">各自符合固定排序的人数</span><span lang="en" class="en">Visitors consistent with a ranking of their own</span></div>
+        <p class="large"><span id="compatible">149</span> <small>/ 384</small></p>
+        <svg id="dots" viewBox="0 0 480 184" aria-hidden="true"></svg>
+        <input id="feasible" type="range" class="needs-js" min="0" max="384" value="149" aria-label="示意任一可行人数" data-label-en="Illustrate a possible count">
+        <div class="presets needs-js"><button data-count="0">0</button><button data-count="149"><span lang="zh-CN" class="zh">实测 149</span><span lang="en" class="en">Observed 149</span></button><button data-count="384">384</button></div>
+        <figcaption><span lang="zh-CN" class="zh">滑块只展示可行人数，网页没有重排真实答卷。逐题独立打乱时，期望约 4.62 人。</span><span lang="en" class="en">The slider illustrates feasible counts. It does not rearrange survey records. Independent reshuffling by round gives an expected count of about 4.62.</span></figcaption>
+      </figure>
+    </article>
+    <article id="facts" role="tabpanel" tabindex="0" aria-labelledby="t2" class="leaf">
+      <div class="story">
+        <p class="smallhead"><svg class="ic ic-pin" aria-hidden="true"><use href="#i-pin"></use></svg><span lang="zh-CN" class="zh">日本 · 函馆</span><span lang="en" class="en">Hakodate, Japan</span></p>
+        <h3><span lang="zh-CN" class="zh">多给一张事实卡，有帮助吗？</span><span lang="en" class="en">Does a fact sheet help?</span></h3>
+        <p><span lang="zh-CN" class="zh">同一组六轮题，三种输入各做一次群体预测。加入函馆事实后，模型对实际答案分配的概率总体有所改善。但与等字符数的无关文字相比，差距缩小，区间跨过了零。</span><span lang="en" class="en">We made one group forecast for each of three prompts on the same six rounds. Adding Hakodate facts improved log loss over naming the city alone. Against unrelated text of the same character count, the interval crosses zero.</span></p>
+        <p><span lang="zh-CN" class="zh">事实卡相对地名的净改善约七成来自一道题。三组猜中相对最佳项的比例都是 30.43%。这些结果还无法分清知识内容和增加文字的影响。</span><span lang="en" class="en">One round accounted for about 70% of the net gain over the name alone. All three picked the best item correctly 30.43% of the time. The value of the factual content itself remains uncertain.</span></p>
+        <p class="aside"><span lang="zh-CN" class="zh">这是单批探索，使用固定材料。尚不能据此判断检索增强生成（RAG）的价值，或预测个人偏好。</span><span lang="en" class="en">One exploratory batch with fixed materials. It cannot establish the value of retrieval-augmented generation (RAG) or predict individual preferences.</span></p>
+      </div>
+      <figure class="ink-figure intervals">
+        <div class="figure-head"><span lang="zh-CN" class="zh">事实卡减对照 · 每题平均对数损失差</span><span lang="en" class="en">Fact sheet minus control · Mean log loss difference</span></div>
+        <div class="interval-row">
+          <p><span><span lang="zh-CN" class="zh">只给地名</span><span lang="en" class="en">Name alone</span></span><b>−0.025528</b></p>
+          <div class="interval-track" style="--a:11.608%;--b:45.852%;--p:50.625%"><i></i></div>
+          <small>−0.034196　/　−0.017074</small>
+        </div>
+        <div class="interval-row">
+          <p><span><span lang="zh-CN" class="zh">无关文字</span><span lang="en" class="en">Unrelated text</span></span><b>−0.007625</b></p>
+          <div class="interval-track" style="--a:45.436%;--b:84.13%;--p:49.915%"><i></i></div>
+          <small>−0.017282　/　+0.002065</small>
+        </div>
+        <div class="axis"><span>−0.04</span><span>0</span><span>+0.01</span></div>
+        <figcaption><span lang="zh-CN" class="zh">横线与下方数字是按人配对重抽的 95% 区间。负值表示事实卡损失更低。只反映固定预测下抽人的波动。</span><span lang="en" class="en">Lines and endpoints show 95% paired bootstrap intervals over visitors. Negative values favour facts. The predictions are held fixed.</span></figcaption>
+      </figure>
+    </article>
+    <article id="time" role="tabpanel" tabindex="0" aria-labelledby="t3" class="leaf">
+      <div class="story">
+        <p class="smallhead"><svg class="ic ic-pin" aria-hidden="true"><use href="#i-pin"></use></svg><span lang="zh-CN" class="zh">西班牙 · 居民旅游调查</span><span lang="en" class="en">Spain · Residents’ tourism survey</span></p>
+        <h3><span lang="zh-CN" class="zh">今年管用，下一次呢？</span><span lang="en" class="en">Will a gain travel through time?</span></h3>
+        <p><span lang="zh-CN" class="zh">知道一次行程的条件，以及是否参观文化场所、游览城市，能更准地猜出问卷里有没有勾选购物吗？我们比较了用历史调查选出的统计方案，和额外允许加入模型预报的方案。</span><span lang="en" class="en">Given trip details and answers on cultural visits and city tours, can we predict the survey’s shopping checkbox? We compared historical statistical models with an expanded set that also allowed a language model forecast.</span></p>
+        <p><span lang="zh-CN" class="zh">在 2019 年 6 月，加入模型有利。到了 2022 年 6 月，结果反向。两段平均值掩盖了这次反转。</span><span lang="en" class="en">The expanded set helped in June 2019 and hurt in June 2022. An average gain masks the reversal.</span></p>
+        <p class="aside"><span lang="zh-CN" class="zh">同一份 2024 年题面预测回用于较早月份。两段共用 2019 年，只能评价回顾性问卷中的留出回答。</span><span lang="en" class="en">A forecast made for June 2024 was reused for earlier months. Both comparisons involve 2019. The outcome is a held-out survey response.</span></p>
+      </div>
+      <figure class="ink-figure periods">
+        <div class="figure-head"><span lang="zh-CN" class="zh">增加模型候选后的 Brier 损失差</span><span lang="en" class="en">Brier loss change after adding the model</span></div>
+        <div class="period"><p>2017 → 2019 <b>−0.006796</b></p><div><i style="--w:42.475%"></i></div></div>
+        <div class="period up"><p>2019 → 2022 <b>+0.001134</b></p><div><i style="--w:7.0875%"></i></div></div>
+        <div class="period"><p><span lang="zh-CN" class="zh">两段等权</span><span lang="en" class="en">Equal-weight mean</span> <b>−0.002831</b></p><div><i style="--w:17.69375%"></i></div></div>
+        <div class="scale"><span>−0.008</span><span>0</span><span>+0.008</span></div>
+        <figcaption><span lang="zh-CN" class="zh">向左表示损失降低。左侧年份用于选择方案，右侧年份用于检验。两段都改善的预设条件没有满足。</span><span lang="en" class="en">Left means lower loss. The earlier year selects the rule and the later year tests it. The stated criterion required gains in both periods.</span></figcaption>
+      </figure>
+    </article>
+    <p class="note-back"><a class="textlink" href="#sources"><span lang="zh-CN" class="zh">查看研究方法与数据出处</span><span lang="en" class="en">Explore methods and sources</span><svg class="ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg></a></p>
+  </div>
+</section>
+
+<section id="sources" class="chapter sources" aria-labelledby="sources-title">
+  <div class="wrap reference-grid">
+    <div>
+      <p class="smallhead"><svg class="ic ic-book" aria-hidden="true"><use href="#i-book"></use></svg> <span lang="zh-CN" class="zh">研究档案</span><span lang="en" class="en">Research notebook</span></p>
+      <h2 id="sources-title"><span lang="zh-CN" class="zh">方法与来源</span><span lang="en" class="en">Methods & sources</span></h2>
+      <p><span lang="zh-CN" class="zh">这是一个独立研究项目。我们从旅行问卷出发，考察大语言模型能否猜对群体的选择分布，以及这些预测遗漏了哪些个体差异。</span><span lang="en" class="en">This independent project uses travel surveys to ask how well language models predict group choices and what those forecasts miss about individuals.</span></p>
+      <a class="primary solid" href="https://github.com/VelVet8418/TouristSimBench-Atlas" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">查看 GitHub 项目</span><span lang="en" class="en">Explore the repository</span> <svg class="ic ic-link" aria-hidden="true"><use href="#i-link"></use></svg></a>
+    </div>
+    <div class="refs">
+      <details id="design">
+        <summary><span lang="zh-CN" class="zh">如何阅读这些结果？</span><span lang="en" class="en">How should I read the findings?</span><span class="toggle"><svg class="ic ic-plus" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary>
+        <p><span lang="zh-CN" class="zh">前两个互动完全虚构。选择不上传，也不会加入研究样本。微光只按设定的 80% 与 20% 规则猜测。</span><span lang="en" class="en">The first two chapters are fictional. Your choices stay in the page and never enter a research dataset. Glimmer follows the 80% and 20% rule.</span></p>
+        <p><span lang="zh-CN" class="zh">研究手记展示探索性结果，尚未经过同行评审。公开材料包括汇总、方法和可逐项复算的虚构示例。现有证据不足以用模型取代游客访谈或真人调查。</span><span lang="en" class="en">The field notes present exploratory results without peer review. The public materials include summaries, methods and a reproducible fictional exercise. The evidence does not justify replacing travellers’ interviews or surveys.</span></p>
+        <p><a href="https://github.com/VelVet8418/TouristSimBench-Atlas/blob/main/docs/methods.md" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">阅读完整方法与数表</span><span lang="en" class="en">Read the methods and tables</span> <svg class="ic ic-link" aria-hidden="true"><use href="#i-link"></use></svg></a></p>
+      </details>
+      <details id="toyama">
+        <summary><span lang="zh-CN" class="zh">函馆的 384 人来自哪里？</span><span lang="en" class="en">Who were the 384 visitors?</span><span class="toggle"><svg class="ic ic-plus" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary>
+        <p><span lang="zh-CN" class="zh">参加调查的是东京大都市圈面板中曾在函馆过夜的日本国内游客。我们简译属性并重编 11 轮中的后六轮，得到 2,304 次相对最佳、最差组合。样本仍为 384 人。</span><span lang="en" class="en">Japanese domestic tourists from a Greater Tokyo panel had spent a night in Hakodate. We translated attribute labels, recoded the last six of eleven rounds and analysed 2,304 best–worst pairs from the same 384 visitors.</span></p>
+        <p>Masaki Toyama (2026). <a href="https://doi.org/10.17632/8j26d73svf.2" target="_blank" rel="noopener">Attribute satisfaction among Japanese domestic tourists using best-worst scaling (BWS)</a>. Mendeley Data, v2. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. <span lang="zh-CN" class="zh">二次分析与解释由本项目负责，原作者未为本项目背书。</span><span lang="en" class="en">The project is responsible for this secondary analysis. No endorsement by the data author is implied.</span></p>
+      </details>
+      <details id="ine">
+        <summary><span lang="zh-CN" class="zh">西班牙的时间比较如何做？</span><span lang="en" class="en">How were the years compared?</span><span class="toggle"><svg class="ic ic-plus" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary>
+        <p><span lang="zh-CN" class="zh">2017、2019、2022 年的 6 月各有 754、1,027、906 条合格匿名旅行。每条等权，不跨期联人。预测目标是同一回顾式问卷的购物项，不衡量消费金额或未来行动。</span><span lang="en" class="en">June 2017, 2019 and 2022 contributed 754, 1,027 and 906 eligible anonymous trips. Each counts equally, with no linking of people across years. We assess the shopping item in the same retrospective survey. Spending and future behaviour are outside scope.</span></p>
+        <p lang="es">Fuente INE, <a href="https://www.ine.es/" target="_blank" rel="noopener">www.ine.es</a>. Encuesta de Turismo de Residentes, ficheros de viajes de junio de 2017, 2019 y 2022. Últimas modificaciones HTTP 20-12-2017, 04-10-2019 y 28-09-2022. Selección, agrupación, predicción y análisis propios, bajo responsabilidad de los autores. El INE no participa en esta investigación. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> según el <a href="https://www.ine.es/dyngs/AYU/index.htm?cid=125" target="_blank" rel="noopener">aviso legal</a>.</p>
+      </details>
+      <details id="next">
+        <summary><span lang="zh-CN" class="zh">接下来要检验什么？</span><span lang="en" class="en">What comes next?</span><span class="toggle"><svg class="ic ic-plus" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary>
+        <p><span lang="zh-CN" class="zh">在京都、日本全国和台湾的调查中，我们考察不同模型能否区分客源市场，以及检索到的资料是否真的选对了题。还需要把游客设定和个人真实经历分开，和简单统计、错配经历及历史调查比较。</span><span lang="en" class="en">Further work on surveys from Kyoto, Japan nationwide and Taiwan asks whether models distinguish visitor groups and match retrieved material to the right questions. Future tests need to separate assigned personas from actual experience, with simple statistics, mismatched histories and previous surveys as controls.</span></p>
+        <p><span lang="zh-CN" class="zh">研究对话</span><span lang="en" class="en">Related work</span>　<a href="https://doi.org/10.1016/j.annals.2026.104312" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">旅游调查</span><span lang="en" class="en">Tourism surveys</span></a> · <a href="https://arxiv.org/abs/2411.10109v4" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">个人访谈</span><span lang="en" class="en">Personal interviews</span></a> · <a href="https://doi.org/10.1017/pan.2024.5" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">合成样本的代表性</span><span lang="en" class="en">Representativeness</span></a></p>
+      </details>
+      <details id="credits">
+        <summary><span lang="zh-CN" class="zh">照片、声音与使用许可</span><span lang="en" class="en">Photographs, sound & licences</span><span class="toggle"><svg class="ic ic-plus" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary>
+        <p><span lang="zh-CN" class="zh">摄影作品经 Wikimedia Commons 取得，保留各自的许可。仅作缩放、WebP 转码、移除元数据与响应式取景。署名与相同方式共享要求继续适用于对应照片。</span><span lang="en" class="en">Photos via Wikimedia Commons retain their individual licences. Changes are limited to resizing, WebP conversion, metadata removal and responsive framing. Attribution and any share-alike obligations apply to the respective images.</span></p>
+        <ul class="photo-list"><li><span lang="zh-CN" class="zh">朝市街道</span><span lang="en" class="en">Market street</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hakodate_Asaichi_Hokkaido_Japan02s3.jpg">663highland</a> · <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a></li>
+<li><span lang="zh-CN" class="zh">海鲜饭</span><span lang="en" class="en">Seafood bowl</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hakodate_Asaichi_Hokkaido_Japan10bs.jpg">663highland</a> · <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a></li>
+<li><span lang="zh-CN" class="zh">八幡坂的夏天</span><span lang="en" class="en">Summer slope</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:%E5%85%AB%E5%B9%A1%E5%9D%82%E3%81%8B%E3%82%89%E3%81%AE%E9%A2%A8%E6%99%AF20210723-IMG_5054.jpg">くろふね</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+<li><span lang="zh-CN" class="zh">八幡坂的秋天</span><span lang="en" class="en">Autumn slope</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:%E5%85%AB%E5%B9%A1%E5%9D%82%E3%81%8B%E3%82%89%E3%81%AE%E9%A2%A8%E6%99%AF20191102-IMG_6621.jpg">くろふね</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+<li><span lang="zh-CN" class="zh">函馆山暮色</span><span lang="en" class="en">Summit at dusk</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hokkaido_Hakodate_night_view_xl.jpg">洞内定晴</a> / <a href="https://search.find47.jp/ja/i/iLKeL" target="_blank" rel="noopener">FIND/47</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+<li><span lang="zh-CN" class="zh">山顶夜景</span><span lang="en" class="en">Night view</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Mount-Hakodate_Night-view.jpg">MaedaAkihiko</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+<li><span lang="zh-CN" class="zh">仓库水道</span><span lang="en" class="en">Warehouse canal</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hakodate_Kanemori_Red_Brick_Warehouse_20231223b.jpg">掬茶</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+<li><span lang="zh-CN" class="zh">红砖街灯</span><span lang="en" class="en">Brick warehouses</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Kanemori_Red_Brick_Warehouse_Hakodate_Hokkaido_pref_Japan12s5.jpg">663highland</a> · <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a></li></ul>
+        <p><span lang="zh-CN" class="zh">声景为浏览器实时合成。原创代码采用 MIT。项目原创插画、文字和视觉设计保留权利。可个人保存行程明信片。字体子集使用 SIL OFL 1.1。</span><span lang="en" class="en">Sound is synthesised in the browser. Original code is MIT-licensed. Original illustrations, writing and visual design are reserved. You may keep a postcard for personal use. Font subsets use SIL OFL 1.1.</span></p>
+        <p><span lang="zh-CN" class="zh">网站由 GitHub Pages 托管，静态请求受其隐私政策约束。没有分析脚本、登录、表单或站内存储。</span><span lang="en" class="en">GitHub Pages serves the site under its own privacy policies. We use no analytics scripts, login, forms or browser storage.</span></p>
+        <p><a href="https://github.com/VelVet8418/TouristSimBench-Atlas/blob/main/RIGHTS.md" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">授权与完整署名</span><span lang="en" class="en">Rights & full credits</span> <svg class="ic ic-link" aria-hidden="true"><use href="#i-link"></use></svg></a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">托管隐私政策</span><span lang="en" class="en">Hosting privacy</span></a></p>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><svg class="ic ic-mark" aria-hidden="true"><use href="#i-mark"></use></svg>TouristSimBench</a>
+    <small><span lang="zh-CN" class="zh">硅基游客 · 一项独立的计算社会科学研究</span><span lang="en" class="en">Silicon Tourists · Independent computational social science</span></small>
+    <a class="back-top" href="#top"><span lang="zh-CN" class="zh">回到山顶</span><span lang="en" class="en">Back to the summit</span> <svg class="ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg></a>
+  </div>
+</footer>
+</body>
+</html>

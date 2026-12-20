@@ -1,0 +1,901 @@
+'use strict'
+
+;(() => {
+const $ = (q, parent = document) => parent.querySelector(q)
+const all = (q, parent = document) => Array.from(parent.querySelectorAll(q))
+const root = document.documentElement
+const lang = () => root.lang === 'en'
+const tr = (cn, en) => lang() ? en : cn
+const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+const action = (name, fn) => all('[data-action="'+name+'"]').forEach(b => b.addEventListener('click', fn))
+const put = (selector, value) => { $(selector).textContent = value }
+
+// Both the site and the offline edition keep this story in volatile page memory.
+// Preload each group together, so choosing a destination never requests just its photo.
+const places = {
+  market: {
+    name:['函馆朝市','Morning market'], short:['朝市','Market'],
+    scene:['摊贩撑起彩色的伞。','A canopy of colour.'],
+    text:[
+      ['伞把太阳剪成了好几种颜色。你在螃蟹摊前停下，我把傍晚的猜想写在车票背面。','The umbrellas cut the sunlight into colours. While you pause by the crabs, I write my guess on the back of a ticket.'],
+      ['你看这碗里的鱼卵，像不像夜里一盏盏亮起来的灯？先别翻车票，等天黑。','Each bead of roe catches the light. Will the city shine like this tonight? Leave the ticket folded until dusk.']
+    ],
+    photo:[['彩伞下的海鲜摊和朝市街道','Colourful parasols over seafood stalls'],['一碗海胆、鱼卵和贝肉','A seafood bowl with sea urchin, roe and scallops']],
+    next:[['走近摊位','Step closer'],['回到街上','Back to the street']]
+  },
+  slope: {
+    name:['八幡坂','Hachiman-zaka'],short:['坡道','Slope'],
+    scene:['路的尽头是海。','The road runs down to the sea.'],
+    text:[
+      ['在这条坡道上，走一步，海就大一点。我在你身后悄悄折好车票，里面有我对傍晚的猜想。','With every step down the hill, the sea gets a little bigger. Behind you I fold my ticket. My guess for tonight is inside.'],
+      ['同一条路，换个季节。树叶落了，海还是那片海。要是换个季节来，你还会做同样的选择吗？','Another season on the same street. Fewer leaves, the same sea. Would you choose the same walk in autumn?']
+    ],
+    photo:[['盛夏，从八幡坂的林荫间看向函馆港','Summer foliage framing Hakodate Port from Hachiman-zaka'],['深秋的八幡坂与远处的港湾','The port seen down Hachiman-zaka in late autumn']],
+    next:[['换到深秋','Visit in autumn'],['回到盛夏','Return to summer']]
+  },
+  summit: {
+    name:['函馆山','Mt. Hakodate'],short:['山顶','Summit'],
+    scene:['两片海，夹着一座发光的城。','A city of light between two seas.'],
+    text:[
+      ['从这里看，所有人的去向都汇成了一片光。你能从那片光里，认出早晨走过的路吗？','Up here, everyone’s journeys blend into one field of light. Can you pick out the road you took this morning?'],
+      ['等到整座城亮起来，街道就像一条条金线。我们站得这样高，还是看不出每个人要去哪里。','Street by street, the city turns to gold thread. Even from here we can’t tell where each traveller is going.']
+    ],
+    photo:[['函馆山远眺雪后的市街与两侧海岸','Snowy streets and two coastlines from Mt. Hakodate'],['函馆山深夜长曝光的灯海','A long exposure of the lights below Mt. Hakodate']],
+    next:[['等到更深的夜','Stay until dark'],['回看蓝调时刻','Return to blue hour']]
+  },
+  harbor: {
+    name:['金森红砖仓库','Kanemori warehouses'],short:['港边','Harbour'],
+    scene:['仓库的灯，落在水里。','Warehouse lights fall on the water.'],
+    text:[
+      ['这里离山顶很近，却看不见整座城。靠近一点，你能看到灯影随着水波散开。','The summit is close, but we’ve lost the wide view. Come closer and watch a single reflection break into ripples.'],
+      ['绕过这排红砖墙，路灯亮了。人在山上只看得到一个光点，在这里却能走进它。','Around the brick wall, the streetlights come on. From the summit this would be a single point of light. Here we can walk right into it.']
+    ],
+    photo:[['金森红砖仓库之间的水道与灯影','Light reflected on the canal between the Kanemori warehouses'],['沿街亮起暖色轮廓灯的红砖仓库','Warm lights trace the rooflines of the red brick warehouses']],
+    next:[['沿着码头走','Walk along the quay'],['回看水面','Look back at the water']]
+  }
+}
+const credits = {
+  "market-1": [
+    "663highland",
+    "https://commons.wikimedia.org/wiki/File:Hakodate_Asaichi_Hokkaido_Japan02s3.jpg",
+    "CC BY 2.5",
+    "by/2.5",
+    "2012"
+  ],
+  "market-2": [
+    "663highland",
+    "https://commons.wikimedia.org/wiki/File:Hakodate_Asaichi_Hokkaido_Japan10bs.jpg",
+    "CC BY 2.5",
+    "by/2.5",
+    "2012"
+  ],
+  "slope-1": [
+    "くろふね",
+    "https://commons.wikimedia.org/wiki/File:%E5%85%AB%E5%B9%A1%E5%9D%82%E3%81%8B%E3%82%89%E3%81%AE%E9%A2%A8%E6%99%AF20210723-IMG_5054.jpg",
+    "CC BY 4.0",
+    "by/4.0",
+    "2021"
+  ],
+  "slope-2": [
+    "くろふね",
+    "https://commons.wikimedia.org/wiki/File:%E5%85%AB%E5%B9%A1%E5%9D%82%E3%81%8B%E3%82%89%E3%81%AE%E9%A2%A8%E6%99%AF20191102-IMG_6621.jpg",
+    "CC BY 4.0",
+    "by/4.0",
+    "2019"
+  ],
+  "summit-1": [
+    "洞内定晴",
+    "https://commons.wikimedia.org/wiki/File:Hokkaido_Hakodate_night_view_xl.jpg",
+    "CC BY 4.0",
+    "by/4.0",
+    ""
+  ],
+  "summit-2": [
+    "MaedaAkihiko",
+    "https://commons.wikimedia.org/wiki/File:Mount-Hakodate_Night-view.jpg",
+    "CC BY-SA 4.0",
+    "by-sa/4.0",
+    "2022"
+  ],
+  "harbor-1": [
+    "掬茶",
+    "https://commons.wikimedia.org/wiki/File:Hakodate_Kanemori_Red_Brick_Warehouse_20231223b.jpg",
+    "CC BY-SA 4.0",
+    "by-sa/4.0",
+    "2023"
+  ],
+  "harbor-2": [
+    "663highland",
+    "https://commons.wikimedia.org/wiki/File:Kanemori_Red_Brick_Warehouse_Hakodate_Hokkaido_pref_Japan12s5.jpg",
+    "CC BY 2.5",
+    "by/2.5",
+    "2012"
+  ]
+}
+const t = pair => pair[Number(lang())]
+const story = {step:0,first:null,last:null,forecast:null,frame:0,amount:58}
+const art = Object.fromEntries(all('[data-place]').map(b => [b.dataset.place, $('img', b)]))
+const bank = Object.create(null)
+function loadPhotographs(){
+  if (bank['market-1']) return
+  for (const key of Object.keys(credits)) {
+    const img = new Image()
+    img.decoding = 'async'
+    img.fetchPriority = 'low'
+    img.src = 'assets/photos/'+key+'.webp'
+    bank[key] = img
+  }
+}
+if ('IntersectionObserver' in window) {
+  const near = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {loadPhotographs(); near.disconnect()}
+  }, {rootMargin:'45% 0px'})
+  near.observe($('#journey'))
+} else loadPhotographs()
+const lens = $('#lens'), scrubber = $('#develop')
+function develop(number, animate=false) {
+  story.amount=number
+  scrubber.value=number
+  scrubber.setAttribute('aria-valuetext',tr('实景 '+number+'%',number+'% photograph'))
+  lens.style.setProperty('--reveal',number+'%')
+  lens.dataset.limit = String(number === 0 || number === 100)
+  lens.classList.remove('is-developing')
+  if (animate && !reduce.matches) {
+    void lens.offsetWidth
+    lens.classList.add('is-developing')
+  }
+}
+scrubber.addEventListener('input',e=>develop(+e.target.value))
+action('drawing',()=>develop(0))
+action('reality',()=>develop(100))
+function citation(label,href){
+  const a=document.createElement('a')
+  a.href=href
+  a.textContent=label
+  a.target='_blank'
+  a.rel='noopener noreferrer'
+  return a
+}
+function viewStop(reveal=false) {
+  loadPhotographs()
+  const stop=story.step===1 ? story.first : story.last
+  const place=places[stop], frame=story.frame, key=stop+'-'+(frame+1)
+  const image=bank[key]
+  image.alt=t(place.photo[frame])
+  const [author,url,license,code,year]=credits[key]
+  const credit=$('#credit')
+  credit.replaceChildren(
+    tr('摄影 ','Photo '),citation(author,url),' · ',
+    citation(license,'https://creativecommons.org/licenses/'+code+'/'),
+    year ? ' · '+year : '',tr(' · 已缩放与转码',' · Resized and converted')
+  )
+  if(key==='summit-1')credit.append(' · ',citation('FIND/47','https://search.find47.jp/ja/i/iLKeL'))
+  lens.classList.add('loading')
+  $('.plate-back').replaceChildren(image)
+  const ready=()=>{
+    if(image.parentElement!==$('.plate-back'))return
+    lens.classList.remove('loading')
+    develop(story.amount,reveal)
+  }
+  image.decode().then(ready).catch(()=>{
+    if(image.parentElement===$('.plate-back'))note(tr('照片暂时没能打开，仍可继续旅程。','Photo unavailable. You can keep walking.'))
+  })
+  $('.plate-front').replaceChildren(art[stop].cloneNode())
+  put('#voice',t(place.text[frame]))
+  put('#photo-change',t(place.next[frame]))
+  put('.next-photo .counter',(frame+1)+' / 2')
+  develop(story.amount,false)
+}
+action('exposure',()=>{
+  story.frame=1-story.frame
+  story.amount=100
+  viewStop()
+  if(!reduce.matches) $('.plate-back').animate([{opacity:.25},{opacity:1}],{duration:520})
+  tone('page')
+})
+function setStage(refocus=false) {
+  const {step,first,last,forecast}=story
+  const choose=step===0||step===2
+  const atStop=step===1||step===3
+  const morning=step<2
+  const final=step===4
+  const aligns=forecast===last
+  $('#itinerary').dataset.view=choose?'pick':atStop?'stop':'card'
+  $('.walkers').style.setProperty('--offset', (step*25)+'%')
+  const place=places[morning?first:last]
+  const times=['07:40','08:00','17:10','18:00','20:30']
+  const labels=[['出发','Depart'],['抵达','Arrive'],['选择','Choose'],['相遇','Arrive'],['回信','Postcard']]
+  put('#step',times[step]+'  /  '+t(labels[step]))
+  $('#choices').hidden=!choose
+  $('#arrival').hidden=!atStop
+  $('#souvenir').hidden=!final
+  $('.skip-on').hidden=final
+  $('[data-action=back]').hidden=step===0
+  $('[data-action=restart]').hidden=step<2
+  const title=$('#walk-title'),intro=$('#walk-intro')
+  if(choose){
+    all('.print').forEach(b=>{b.hidden=(['market','slope'].includes(b.dataset.place)!==morning)})
+    title.textContent=morning ? tr('天刚亮，先去哪儿？','Where do we start?') : tr('天色渐暗，去哪里等灯亮？','Where do we wait for the lights?')
+    intro.textContent=morning
+      ? tr('我叫微光，是你的模拟旅伴。你选第一站，我来猜傍晚我们会在哪儿碰面。','I’m Glimmer, your simulated companion. Pick a first stop and I’ll guess where we’ll meet this evening.')
+      : tr('早晨，我们一起去过'+t(places[first].name)+'。我的预测还封在车票里。现在，轮到你决定了。','We started at '+t(places[first].name)+'. My guess is sealed inside the ticket. Now it’s up to you.')
+  }else if(atStop){
+    title.textContent=t(place.name)
+    intro.textContent=t(place.scene)
+    put('#advance',morning?tr('走到傍晚','Walk on to dusk'):tr('拆开车票','Open the ticket'))
+    $('#sealed b').textContent=morning?tr('傍晚见','See you at dusk'):tr('我们到了','We’ve arrived')
+    $('#sealed div>span').textContent=morning?tr('预测已封好 · 抵达后拆开','Prediction sealed · Open on arrival'):tr('早晨的预测还在这里','My morning guess is still inside')
+    viewStop(refocus)
+  }else{
+    title.textContent=aligns?tr('这一次，我们想到了一起。','This time, we thought alike.'):tr('这一次，我们擦肩而过。','This time, we missed each other.')
+    intro.textContent=tr('从'+t(places[first].name)+'到'+t(places[last].name)+'，这是我们一起走过的函馆。','From '+t(places[first].name)+' to '+t(places[last].name)+', this was our day in Hakodate.')
+    put('#forecast',tr('我猜，你会'+(forecast==='summit'?'去山顶。':'留在港边。'),forecast==='summit'?'I guessed the summit.':'I guessed the harbour.'))
+    const direction=forecast==='summit'?tr('上山','the summit'):tr('去港边','the harbour')
+    put('#explanation',tr('只因为早晨你选了'+t(places[first].short)+'，我就给“'+direction+'”分了 80% 的概率。你最后选了'+t(places[last].short)+'，这张票的 Brier 损失是 '+(aligns?'0.04':'0.64')+'。',
+      'Just because you chose the '+t(places[first].short).toLowerCase()+', I gave '+direction+' an 80% chance. You chose the '+t(places[last].short).toLowerCase()+'. This ticket’s Brier loss is '+(aligns?'0.04.':'0.64.')))
+    renderPostcard()
+  }
+  if(refocus){
+    const lane=$('#itinerary')
+    lane.classList.remove('refresh')
+    void lane.offsetWidth
+    lane.classList.add('refresh')
+    title.focus({preventScroll:true})
+    const top=lane.getBoundingClientRect().top
+    const mast=$('.ribbon').offsetHeight
+    if (top<mast+35 || top>mast+120) {
+      window.scrollTo({top:Math.max(0,scrollY+top-mast-44),behavior:reduce.matches?'instant':'smooth'})
+    }
+  }
+}
+function move(step){
+  story.step=step
+  story.frame=0
+  story.amount=58
+  if(step===0){story.first=null;story.forecast=null}
+  if(step<3)story.last=null
+  setStage(true)
+  const spot=step<=1?story.first:story.last
+  tone(step===4?'open':spot||'page')
+}
+all('.print').forEach(button=>button.addEventListener('click',()=>{
+  const stop=button.dataset.place
+  if(story.step===0){
+    story.first=stop
+    // The rule makes its prediction now. No evening response is known here.
+    story.forecast=stop==='market'?'summit':'harbor'
+    move(1)
+  }else if(story.step===2){
+    story.last=stop
+    move(3)
+  }
+}))
+action('advance',()=>{if(story.step===1||story.step===3)move(story.step+1)})
+action('back',()=>move(Math.max(0,story.step-1)))
+action('restart',()=>move(0))
+
+// A 1,800 pixel keepsake, using only original illustrations. No photo or choice is sent anywhere.
+const postcard=$('#postcard')
+const dialog=$('#post-view')
+let pendingPost=Promise.resolve(), sequence=0, localSheet
+const postKeys=['market','slope','summit','harbor']
+function getSheet() {
+  if(localSheet) return localSheet
+  localSheet=new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='assets/art/offline.js'
+    script.onload=async()=>{
+      const img=new Image()
+      img.src=window.atlasProof
+      try {await img.decode(); resolve(img)} catch(err){reject(err)}
+    }
+    script.onerror=reject
+    document.head.append(script)
+  })
+  return localSheet
+}
+function renderPostcard() {
+  const id=++sequence
+  const {first,last}=story
+  const useSheet=location.protocol==='file:'
+  const provided = useSheet ? getSheet() : Promise.all(postKeys.map(key=>art[key].decode()))
+  pendingPost=Promise.all([document.fonts.ready,provided]).then(([,sheet])=>{
+    if(id!==sequence || story.step!==4) return
+    const ctx=postcard.getContext('2d')
+    const ink='#18384b',green='#186562',red='#a3422a',cream='#fffaf0'
+    const S='Atlas, "Microsoft YaHei", sans-serif', B='Journal, Mincho, "Songti SC", serif'
+    function type(words,x,y,style,color=ink,align='left'){
+      ctx.fillStyle=color;ctx.font=style;ctx.textAlign=align;ctx.textBaseline='middle'
+      ctx.fillText(words,x,y)
+    }
+    function line(points,color=ink,width=2) {
+      ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath()
+      for(const [x,y] of points)ctx.lineTo(x,y)
+      ctx.stroke()
+    }
+    function ring(x,y,r,c=red,l=3) {
+      ctx.strokeStyle=c;ctx.lineWidth=l;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke()
+    }
+    function compass(x,y,r) {
+      ctx.save()
+      ctx.translate(x,y);ctx.fillStyle=red;ctx.beginPath()
+      for(let j=0;j<8;j++){
+        const q=(j%2?.31:1)*r
+        ctx.lineTo(q*Math.cos(j*Math.PI/4),q*Math.sin(j*Math.PI/4))
+      }
+      ctx.closePath();ctx.fill();ctx.restore()
+    }
+    function draw(key,x) {
+      const i=postKeys.indexOf(key)
+      if(useSheet) ctx.drawImage(sheet,(i%2)*832,Math.floor(i/2)*520,832,520,x,267,794,496)
+      else ctx.drawImage(art[key],x,267,794,496)
+    }
+    function mark(x,y,kind){
+      ctx.save();ctx.translate(x,y);ctx.rotate(-.22);ctx.globalAlpha=.92
+      ring(0,0,111,red,4);ring(0,0,101,red,2);ring(0,0,69,red,1.6)
+      type('HAKODATE',0,-83,'680 21px '+S,red,'center')
+      type('HOKKAIDO',0,85,'650 19px '+S,red,'center')
+      type('41° 45′ N',0,42,'640 17px '+S,red,'center')
+      compass(-86,0,10);compass(86,0,10);compass(25,-33,10)
+      if(kind==='summit') {
+        line([[-49,12],[-15,-32],[1,-13],[14,-23],[48,12],[-49,12]],red,4)
+        line([[-24,-19],[-15,-14],[-8,-21]],red,3)
+      }else{
+        line([[-42,1],[-31,14],[26,14],[41,1],[-42,1]],red,3)
+        line([[-21,1],[-13,-23],[3,-23],[9,1]],red,3)
+        line([[14,-26],[14,0]],red,3)
+      }
+      for(let j=0;j<5;j++)line([[-80-j*14,23],[-63-j*14,20],[-48-j*14,24]],red,2.2)
+      ctx.restore()
+    }
+    ctx.fillStyle='#f7efde';ctx.fillRect(0,0,1800,1190)
+    const tint=ctx.createLinearGradient(0,15,1600,1140)
+    tint.addColorStop(0,'#f9f1e4');tint.addColorStop(.5,'#fff9ea');tint.addColorStop(1,'#f3ebda')
+    ctx.fillStyle=tint;ctx.fillRect(0,0,1800,1190)
+    ctx.strokeStyle='#ccbea5';ctx.lineWidth=2;ctx.strokeRect(37,37,1726,1116)
+    type(tr('函馆一日','One day in Hakodate'),92,148,'520 '+(lang()?91:100)+'px '+B)
+    type(tr('A DAY IN HAKODATE   /   JAPAN','HOKKAIDO   /   JAPAN'),1693,109,'610 28px '+S,green,'right')
+    type('41°45′ N    140°42′ E',1693,161,'500 30px '+S,green,'right')
+    line([[96,221],[1704,221]],'#b3a993')
+    draw(first,88);draw(last,918)
+    for(const [x,clock,key] of [[92,'08:00',first],[924,'18:00',last]]){
+      type(clock,x,845,'570 31px '+S,green)
+      line([[x+120,845],[x+179,845]],green,2.5)
+      type(t(places[key].name),x+204,842,'520 '+(lang()?45:51)+'px '+B)
+    }
+    line([[96,926],[1699,926]],'#b3a993')
+    type(tr('同一片灯火，我们各自选了路。','The same lights, a path of our own.'),95,988,'510 42px '+B)
+    type('TouristSimBench    /    Silicon Tourists',94,1087,'650 29px '+S)
+    type('© TouristSimBench   ·   Personal souvenir',834,1087,'510 22px '+S,green)
+    ctx.fillStyle=cream
+    mark(1547,1000,last)
+  }).catch(()=>{
+    note(tr('明信片图片未能载入，请保持页面文件夹完整。','Keep the website files together so the postcard can load.'))
+  })
+  return pendingPost
+}
+action('peek',async()=>{
+  await pendingPost
+  $('img',dialog).src=postcard.toDataURL('image/jpeg',.95)
+  if(!dialog.open)dialog.showModal()
+})
+action('close',()=>dialog.close())
+dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})
+action('save',async()=>{
+  await pendingPost
+  const link=document.createElement('a')
+  link.download='Hakodate-'+story.first+'-'+story.last+(lang()?'-en':'-zh')+'.png'
+  link.href=postcard.toDataURL('image/png')
+  link.click()
+})
+
+// Photo essay. A replay follows only the two places the reader visited.
+const film=$('#film'), reel=$('#film-scene')
+const memory={
+  market:[
+    ['我们在彩伞下停了脚。你看螃蟹，我在猜你。','Under the umbrellas, you watched the crabs. I tried to read you.'],
+    ['你选了朝市。于是我在车票上写下了“山顶”。','You chose the market. So I wrote “summit” on my ticket.']
+  ],
+  slope:[
+    ['你往坡下走。我跟在后面，看海一点点变宽。','You walked downhill. I followed as the sea grew wider.'],
+    ['回望同一条路的秋天，我在车票上写下了“港边”。','The same hill, one autumn. I wrote “harbour” on my ticket.']
+  ],
+  harbor:[
+    ['天黑了。你循着一线灯光，走到了水边。','Dusk fell. A line of lights led you to the water.'],
+    ['有一盏灯，就是我们经过的那扇门。','One of those lights marks the very door we walked past.']
+  ],
+  summit:[
+    ['缆车把我们送进了蓝色的傍晚。','The cable car carried us into the blue hour.'],
+    ['你指着山下的灯，想找到早上出发的地方。','You pointed to the lights, looking for the place we started.']
+  ]
+}
+let filmFrame=0, elapsed=0, filmClock=0, playId=0, paused=true, atEnd=false
+const lengths=[5800,6100,5500,5850,7200]
+const reelButtons=lengths.map((_,i)=>{
+  const b=document.createElement('button')
+  b.addEventListener('click',()=>frameAt(i))
+  $('#film-bar').append(b)
+  return b
+})
+function playState(){
+  film.classList.toggle('frozen',paused)
+  film.classList.toggle('finished',atEnd)
+  $('[data-action=play]').setAttribute('aria-label',atEnd?tr('重新播放','Replay'):paused?tr('播放','Play'):tr('暂停','Pause'))
+  $('[data-action=prev]').disabled=filmFrame===0
+  $('[data-action=next]').disabled=filmFrame===4
+  for(const [i,b]of reelButtons.entries()){
+    b.setAttribute('aria-label',tr('跳到第 '+(i+1)+' 幕','Jump to scene '+(i+1)))
+    if(filmFrame===i)b.setAttribute('aria-current','step')
+    else b.removeAttribute('aria-current')
+  }
+}
+function paintBar(){
+  reelButtons.forEach((b,i)=>b.style.setProperty('--frame',i<filmFrame?1:i>filmFrame?0:Math.min(1,elapsed/lengths[i])))
+}
+function updateFrame(stamp){
+  if(!film.open || paused)return
+  elapsed+=Math.min(90,stamp-filmClock)
+  filmClock=stamp
+  paintBar()
+  if(elapsed>=lengths[filmFrame]){
+    if(filmFrame<4) frameAt(filmFrame+1)
+    else{paused=true;atEnd=true;playState()}
+    return
+  }
+  playId=requestAnimationFrame(updateFrame)
+}
+function resumeFilm(){
+  cancelAnimationFrame(playId)
+  playState();paintBar()
+  if(!paused){
+    filmClock=performance.now()
+    playId=requestAnimationFrame(updateFrame)
+  }
+}
+function frameAt(i){
+  if(i<0||i>=lengths.length||!film.open)return
+  atEnd=false;filmFrame=i;elapsed=0
+  const end=i===4
+  const stop=i<2?story.first:story.last
+  const key=stop+'-'+(i%2+1)
+  const original=end?$('.sky img'):bank[key]
+  const picture=new Image()
+  picture.src=end?original.currentSrc:original.src
+  picture.alt=end?original.alt:t(places[stop].photo[i%2])
+  const scene=document.createElement('div')
+  scene.className='scene'
+  const x={market:62,slope:50,summit:45,harbor:45}[stop]
+  picture.style.objectPosition=(end?65:x)+'% 50%'
+  scene.style.setProperty('--origin',(end?68:x)+'% 53%')
+  scene.append(picture)
+  while(reel.childElementCount>1)reel.firstElementChild.remove()
+  reel.append(scene)
+  const line=end ? (story.forecast===story.last
+    ? tr('我猜中了你的终点，却还不知道你为什么喜欢这里。','I guessed your destination. I still don’t know why you love it.')
+    : tr('我猜错了你的下一站。还好，你带我走了另一条路。','I guessed wrong. I’m glad you showed me another way.'))
+    : t(memory[stop][i%2])
+  put('#film-line',line)
+  put('#film-place',end?tr('写给同行的你','For my travelling companion'):t(places[stop].name)+'   /   '+tr('微光手记','Glimmer’s diary'))
+  put('.film-no','0'+(i+1)+' / 05')
+  const credit=$('#film-credit')
+  if(end)credit.textContent=tr('原创插画 · TouristSimBench','Original illustration · TouristSimBench')
+  else{
+    const [author,url,license,code,year]=credits[key]
+    credit.replaceChildren(citation(author,url),' · ',citation(license,'https://creativecommons.org/licenses/'+code+'/'),year?' · '+year:'',tr(' · 缩放、转码与取景',' · Resized, converted & framed'))
+    if(key==='summit-1')credit.append(' · ',citation('FIND/47','https://search.find47.jp/ja/i/iLKeL'))
+  }
+  if(!reduce.matches) $('.film-script').animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:710,easing:'ease-out'})
+  if(soundOn) {
+    const chords=[[196,293.66,392,493.88],[164.81,246.94,329.63,440],[130.81,196,329.63,392],[146.83,220,293.66,369.99],[196,293.66,392,440,587.33]]
+    chords[i].forEach((n,j)=>voice(n,j*.24,2.95,.082))
+  }
+  resumeFilm()
+}
+function toggleFilm(){
+  if(atEnd){paused=false;frameAt(0);return}
+  paused=!paused
+  resumeFilm()
+}
+action('film',()=>{
+  if(story.step!==4)return
+  film.showModal()
+  paused=reduce.matches
+  frameAt(0)
+  $('[data-action=play]').focus({preventScroll:true})
+})
+action('leave',()=>film.close())
+action('prev',()=>frameAt(filmFrame-1))
+action('next',()=>frameAt(filmFrame+1))
+action('play',toggleFilm)
+film.addEventListener('close',()=>{
+  paused=true
+  cancelAnimationFrame(playId)
+  reel.replaceChildren()
+})
+film.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault()
+    frameAt(filmFrame+(e.key==='ArrowRight'?1:-1))
+  }
+})
+let touchStart=null
+film.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('a,button')&&e.isPrimary)touchStart=[e.clientX,e.clientY]
+})
+film.addEventListener('pointercancel',()=>touchStart=null)
+film.addEventListener('pointerup',e=>{
+  if(!touchStart||!e.isPrimary)return
+  const dx=e.clientX-touchStart[0],dy=e.clientY-touchStart[1]
+  touchStart=null
+  if(Math.abs(dx)>43&&Math.abs(dx)>1.5*Math.abs(dy))frameAt(filmFrame+(dx<0?1:-1))
+  else if(Math.hypot(dx,dy)<8&&!e.target.closest('a,button'))toggleFilm()
+})
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden && film.open){paused=true;resumeFilm()}
+})
+reduce.addEventListener('change',()=>{
+  if(reduce.matches&&film.open){paused=true;resumeFilm()}
+})
+
+// Exact seven cases in benchmark/demo.py. Curves interpolate only the endpoint positions.
+const slider=$('#swap'), paths=$('#threads'), trace=$('#traces')
+const countForK=[1,36,225,400,225,36,1]
+const ordinate=i=>14.5+(i%6)*27.6+Math.floor(i/6)*193
+const strands=[]
+let chosen=-1, drawId=0
+function initThreads(){
+  for(let i=0;i<12;i++){
+    const color=i<6?'day':'blue'
+    const line=document.createElementNS('http://www.w3.org/2000/svg','path')
+    const b=document.createElement('button')
+    const end=document.createElement('span')
+    const label=String(i+1).padStart(2,'0')
+    line.classList.add(color)
+    b.className=color
+    b.style.setProperty('--y',ordinate(i)/3.6+'%')
+    b.textContent=label
+    end.textContent=label
+    end.className='endpoint '+color
+    b.addEventListener('click',()=>{
+      chosen=chosen===i?-1:i
+      illuminate()
+      tone('trace',i)
+    })
+    strands.push({line,b,end,y:ordinate(i)})
+    paths.append(line)
+    $('#starts').append(b)
+    $('#stops').append(end)
+  }
+}
+function slot(i){
+  // The k pairs closest to the centre trade places, one person from each group.
+  return Math.abs(i-5.5)<+slider.value ? 11-i:i
+}
+function illuminate(){
+  trace.classList.toggle('is-lit',chosen!==-1)
+  for(let i=0;i<12;i++){
+    const {b,line,end}=strands[i]
+    const lit=i===chosen
+    b.setAttribute('aria-pressed',String(lit))
+    line.classList.toggle('lit',lit)
+    end.classList.toggle('lit',lit)
+    if(lit)paths.append(line)
+    const a=t(places[i<6?'market':'slope'].short)
+    const z=t(places[slot(i)<6?'summit':'harbor'].short)
+    const name=tr('旅客 '+(i+1),'Traveller '+(i+1))
+    const hit=i===slot(i)?tr('猜对','Correct'):tr('猜错','Missed')
+    b.setAttribute('aria-label',name+' · '+a+' → '+z+' · '+hit)
+    if(lit)put('#traveller',name+'　'+a+' → '+z+'　·　'+hit+tr(' · 个人损失 ',' · Personal loss ')+(i===slot(i)?'0.04':'0.64'))
+  }
+  if(chosen===-1)put('#traveller',tr('点 06，再交换一对，追踪个人损失的变化。','Select 06 and swap a pair to track one person’s loss.'))
+}
+function flow(animate){
+  cancelAnimationFrame(drawId)
+  const from=strands.map(item=>item.y)
+  const duration=animate&&!reduce.matches?630:0
+  const start=performance.now()
+  const update=now=>{
+    const f=duration ? Math.max(0,Math.min(1,(now-start)/duration)):1
+    const eased=1-Math.pow(1-f,3)
+    strands.forEach((s,i)=>{
+      const y=ordinate(i)
+      s.y=from[i]+(ordinate(slot(i))-from[i])*eased
+      s.line.setAttribute('d','M 0 '+y+' C 187 '+y+' 213 '+s.y+' 400 '+s.y)
+      s.end.style.setProperty('--y',s.y/3.6+'%')
+      s.end.style.transition='none'
+    })
+    if(f<1)drawId=requestAnimationFrame(update)
+  }
+  update(start)
+}
+function score(k,animate=true){
+  slider.value=k
+  const n=+slider.value
+  const hits=12-2*n
+  const brier=(4+10*n)/100
+  const label=tr(n+' 对',n+(n===1?' pair':' pairs'))
+  put('#hits',hits)
+  put('#brier',brier.toFixed(2))
+  put('#ways',countForK[n])
+  put('#swap-count',label)
+  slider.setAttribute('aria-valuetext',label+tr('，猜对 '+hits+' 人',', '+hits+' correct'))
+  slider.style.setProperty('--fill',n*100/6+'%')
+  $('[data-action=less]').disabled=n===0
+  $('[data-action=more]').disabled=n===6
+  put('#narrative',n===0
+    ?tr('两地各六人，每个人都猜中了。','Six at each stop. All twelve guesses are right.')
+    :n===6?tr('两地依然各六人，却没有一人猜对。','Still six at each stop. Every single guess is wrong.')
+    :tr('仍是六人上山、六人去港边。已有 '+(12-hits)+' 人被猜错。','Still six at each stop. Glimmer missed '+(12-hits)+' people.'))
+  put('#vs-flat',tr('比人人报一半'+(brier<.25?'好 ':'差 '), (brier<.25?'Better':'Worse')+' than a flat 50% by ')+Math.abs(brier-.25).toFixed(2)+tr('。','.'))
+  flow(animate)
+  illuminate()
+  if(animate)tone('trace',n)
+}
+slider.addEventListener('input',()=>score(+slider.value))
+action('less',()=>score(+slider.value-1))
+action('more',()=>score(+slider.value+1))
+action('none',()=>score(0))
+action('all',()=>score(6))
+initThreads()
+
+// The feasibility range is a result for one six-question design. Each dot is a count only.
+const beads=Array.from({length:384},(_,i)=>{
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle')
+  dot.setAttribute('cx',9+i%32*14.9)
+  dot.setAttribute('cy',9+Math.floor(i/32)*15.1)
+  dot.setAttribute('r',5.15)
+  $('#dots').append(dot)
+  return dot
+})
+function showCount(n){
+  $('#feasible').value=n
+  put('#compatible',n)
+  beads.forEach((bead,i)=>bead.classList.toggle('set',i<n))
+}
+$('#feasible').addEventListener('input',e=>showCount(+e.target.value))
+all('[data-count]').forEach(b=>b.addEventListener('click',()=>showCount(+b.dataset.count)))
+showCount(149)
+const tabs=all('[role=tab]')
+function chooseTab(i,focus=false){
+  tabs.forEach((tab,j)=>{
+    const panel=document.getElementById(tab.getAttribute('aria-controls'))
+    tab.setAttribute('aria-selected',String(j===i))
+    tab.tabIndex=j===i?0:-1
+    panel.hidden=j!==i
+    panel.classList.toggle('enter',j===i)
+  })
+  if(focus)tabs[i].focus()
+}
+tabs.forEach((tab,i)=>{
+  tab.addEventListener('click',()=>chooseTab(i))
+  tab.addEventListener('keydown',e=>{
+    const n=tabs.length,d={ArrowRight:(i+1)%n,ArrowLeft:(i-1+n)%n,Home:0,End:n-1}
+    if(d[e.key]===undefined)return
+    e.preventDefault()
+    chooseTab(d[e.key],true)
+  })
+})
+function deepLink(){
+  const i=tabs.findIndex(b=>'#'+b.getAttribute('aria-controls')===location.hash)
+  if(i>=0){
+    chooseTab(i)
+    if(document.readyState!=='loading')$('.tabs').scrollIntoView({block:'center',behavior:'instant'})
+  }
+  const detail=all('.refs details').find(s=>'#'+s.id===location.hash)
+  if(detail)detail.open=true
+}
+chooseTab(0)
+deepLink()
+window.addEventListener('hashchange',deepLink)
+
+// Local synthesis. The swell, foghorn, bell and tiny melodic cues are generated on demand.
+let player,master,soundOn=false,musicTimer=0,transitionId=0
+function note(message){
+  put('.notice',message)
+  clearTimeout(transitionId)
+  transitionId=setTimeout(()=>put('.notice',''),4300)
+}
+function voice(hz,lag=0,length=.75,volume=.13,wave='sine',bend=1){
+  if(!player||!soundOn || document.hidden)return
+  const start=player.currentTime+lag
+  const osc=player.createOscillator(),amp=player.createGain()
+  osc.frequency.setValueAtTime(hz,start)
+  osc.frequency.exponentialRampToValueAtTime(hz*bend,start+length)
+  osc.type=wave
+  amp.gain.setValueAtTime(0,start)
+  amp.gain.linearRampToValueAtTime(volume,start+Math.min(.15,length*.12))
+  amp.gain.exponentialRampToValueAtTime(.00005,start+length)
+  osc.connect(amp).connect(master)
+  osc.start(start);osc.stop(start+length+.02)
+}
+function foghorn(){
+  voice(93.6,0,5.2,.28,'sine',1.012)
+  voice(139.9,.05,4.6,.105,'sine',.993)
+  voice(187.25,.18,4.5,.05)
+}
+function tone(key,i=0){
+  if(!soundOn)return
+  if(key==='harbor'){foghorn();return}
+  if(key==='trace'){voice([294,330,392,440,494,587,660][i%7],0,.55,.065);return}
+  const notes={slope:[987,987],market:[392,659,784],summit:[294,440,587],page:[523,587],open:[392,494,587,784],start:[294,440,587,659]}
+  ;(notes[key]||notes.page).forEach((hz,j)=>{
+    const d=j*(key==='slope'?.31:.15)
+    voice(hz,d,1.34,.105)
+    voice(hz*2.004,d,.75,.017)
+  })
+}
+function sea(){
+  const buffer=player.createBuffer(1,Math.floor(player.sampleRate*6),player.sampleRate)
+  const data=buffer.getChannelData(0)
+  let last=0
+  for(let i=0;i<data.length;i++){
+    last=(last+.042*(Math.random()*2-1))/1.023
+    data[i]=last
+  }
+  const air=player.createBufferSource()
+  air.buffer=buffer;air.loop=true
+  const swell=player.createOscillator(),depth=player.createGain(), surf=player.createGain()
+  swell.frequency.value=.108
+  depth.gain.value=.39
+  surf.gain.value=.63
+  swell.connect(depth).connect(surf.gain)
+  const water=player.createBiquadFilter()
+  water.type='lowpass';water.frequency.value=1170
+  air.connect(water).connect(surf).connect(master)
+  air.start();swell.start()
+}
+async function sound(){
+  try {
+    const Engine=window.AudioContext||window.webkitAudioContext
+    if(!Engine)throw Error('audio unavailable')
+    if(!player){
+      player=new Engine()
+      master=player.createGain()
+      master.gain.value=0
+      master.connect(player.destination)
+      sea()
+    }
+    soundOn=!soundOn
+    clearInterval(musicTimer)
+    if(soundOn){
+      await player.resume()
+      master.gain.setTargetAtTime(.48,player.currentTime,.12)
+      tone('start')
+      musicTimer=setInterval(foghorn,27500)
+    }else{
+      master.gain.setTargetAtTime(0,player.currentTime,.045)
+      setTimeout(()=>{if(!soundOn)player.suspend()},330)
+    }
+  }catch{
+    soundOn=false
+    all('.sound').forEach(b=>{b.disabled=true})
+    note(tr('当前浏览器不支持声景。','Sound is unavailable in this browser.'))
+  }
+  all('.sound').forEach(b=>b.setAttribute('aria-pressed',String(soundOn)))
+}
+action('audio',sound)
+document.addEventListener('visibilitychange',()=>{
+  if(!player||!soundOn)return
+  if(document.hidden)player.suspend()
+  else player.resume().catch(()=>{})
+})
+
+// A quiet sky: most of the stars stay fixed. The brighter traces answer the pointer.
+function sky(){
+  const box=$('.hero'),canvas=$('#fireflies'),ctx=canvas.getContext('2d')
+  if(!ctx)return
+  let w,h,frame=0,seen=true,cx,cy,scale,offsetX,offsetY,portrait=false,last=-1,mx=-400,my=-400
+  const particles=Array.from({length:161},(_,i)=>({
+    u:Math.sin(19*i+1)*.5+.5,v:Math.cos(i*1.129+3)*.5+.5,
+    t:i*2.637,r:.4+(i%5)*.28,speed:.22+(i%8)/10
+  }))
+  function fit(){
+    w=box.clientWidth;h=box.clientHeight
+    const ratio=Math.min(2,window.devicePixelRatio||1)
+    canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)
+    portrait=matchMedia('(max-aspect-ratio:11/10)').matches
+    const iw=portrait?1146:1920,ih=portrait?1972:1200
+    const position=getComputedStyle($('.sky img')).objectPosition.split(' ').map(parseFloat)
+    scale=Math.max(w/iw,h/ih)
+    offsetX=(w-iw*scale)*position[0]/100
+    offsetY=(h-ih*scale)*position[1]/100
+    cx=offsetX+scale*(portrait?826:1600)
+    cy=offsetY+scale*(portrait?1250:480)
+  }
+  function point(x,y,r,opacity,warm){
+    ctx.globalAlpha=Math.min(1,opacity)
+    ctx.fillStyle=warm?'#ffecb3':'#a0fff8'
+    ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()
+  }
+  function paint(now){
+    if(now-last>=40){
+      last=now
+      ctx.clearRect(0,0,w,h)
+      const t=now/1000
+      for(let i=0;i<particles.length;i++){
+        const p=particles[i]
+        let x=p.u*w,y=p.v*h*.4,size=p.r,alpha=(Math.cos(t*p.speed+p.t)+1)*.31
+        if(i<102){
+          const life=(p.u+t*.039*(p.speed+.45))%1
+          x=cx+scale*((p.v-.5)*240+250*life+20*Math.sin(t*.35+p.t))
+          y=cy+scale*(Math.sin(p.t*5)*113+84-life*356+18*Math.cos(t*.58+p.t))
+          alpha*=Math.sin(life*Math.PI)*1.5
+          size*=1.26
+        }else if(i<128){
+          x=offsetX+scale*(portrait?31+p.u*240:435+p.u*596)
+          y=offsetY+scale*((portrait?772:0)+630+243*p.v)
+        }
+        const approach=Math.max(0,1-Math.hypot(x-mx,y-my)/107)
+        const radius=Math.max(.35,size*Math.min(1.32,w/1370+.32))
+        point(x,y,radius*(1+approach),alpha+approach*.48,i%3===2||i>=102)
+        if(i<115)point(x,y,radius*3,alpha*.087+approach*.05,i%3===2)
+      }
+      ctx.globalAlpha=1
+    }
+    frame=requestAnimationFrame(paint)
+  }
+  function resume(){
+    cancelAnimationFrame(frame)
+    if(!reduce.matches && !document.hidden && seen)frame=requestAnimationFrame(paint)
+    else ctx.clearRect(0,0,w,h)
+  }
+  box.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY-box.getBoundingClientRect().top})
+  box.addEventListener('pointerleave',()=>{mx=-400})
+  if('ResizeObserver' in window)new ResizeObserver(fit).observe(box)
+  else window.addEventListener('resize',fit)
+  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;resume()}).observe(box)
+  reduce.addEventListener('change',resume)
+  document.addEventListener('visibilitychange',resume)
+  fit();resume()
+}
+const mast=$('.mast'),menu=$('.menu')
+function menuOpen(v){
+  mast.classList.toggle('open',v)
+  menu.setAttribute('aria-expanded',String(v))
+}
+action('menu',()=>{menuOpen(!mast.classList.contains('open'));if(mast.classList.contains('open'))$('#nav a').focus({preventScroll:true})})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))menuOpen(false)})
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&mast.classList.contains('open')){menuOpen(false);menu.focus()}
+})
+mast.addEventListener('focusout',e=>{if(!mast.contains(e.relatedTarget))menuOpen(false)})
+function refreshLabels() {
+  document.title=tr('硅基游客 · 和 AI 同游函馆 | TouristSimBench','Silicon Tourists · A day in Hakodate | TouristSimBench')
+  for(const [selector,key] of [['[data-label-en]','aria-label'],['[data-alt-en]','alt']]){
+    all(selector).forEach(node=>{
+      if(!node.dataset.local)node.dataset.local=node.getAttribute(key)
+      node.setAttribute(key,tr(node.dataset.local,key==='alt'?node.dataset.altEn:node.dataset.labelEn))
+    })
+  }
+  setStage()
+  score(+slider.value,false)
+}
+action('language',()=>{
+  const locationInStory=all('.chapter').find(s=>s.getBoundingClientRect().top<window.innerHeight*.38 && s.getBoundingClientRect().bottom>0)
+  const old=locationInStory?.getBoundingClientRect().top
+  root.lang=lang()?'zh-CN':'en'
+  const u=new URL(location.href)
+  if(lang())u.searchParams.set('lang','en')
+  else u.searchParams.delete('lang')
+  try{history.replaceState(null,'',u)}catch{/* Local files may disallow changing the query. */}
+  refreshLabels()
+  if(locationInStory)window.scrollBy({top:locationInStory.getBoundingClientRect().top-old,behavior:'instant'})
+})
+function index(){
+  let current=all('.index a')[0]
+  for(const el of all('.index a')){
+    if($(el.hash).getBoundingClientRect().top<innerHeight*.45)current=el
+    el.removeAttribute('aria-current')
+  }
+  if(current)current.setAttribute('aria-current','location')
+  const h=$('.hero').offsetHeight
+  $('.thread').style.setProperty('--read',Math.max(0,Math.min(1,(scrollY-h)/Math.max(1,root.scrollHeight-innerHeight-h))))
+}
+let ticking=false
+addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;index()})},{passive:true})
+addEventListener('resize',index)
+refreshLabels()
+sky()
+index()
+
+})()

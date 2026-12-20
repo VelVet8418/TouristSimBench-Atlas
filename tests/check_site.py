@@ -1,0 +1,96 @@
+"""Offline smoke checks for a static installation, Python 3.10+ standard library."""
+import base64
+from html.parser import HTMLParser
+from pathlib import Path
+import re
+import unittest
+from urllib.parse import unquote, urlparse
+
+BASE = Path(__file__).resolve().parents[1]
+
+
+class Document(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tags = []
+        self.feed((BASE / "index.html").read_text("utf-8"))
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+
+
+class Site(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tags = Document().tags
+        cls.js = (BASE / "assets/ui/atlas.js").read_text("utf-8")
+        cls.css = (BASE / "assets/ui/atlas.css").read_text("utf-8")
+        cls.rights = (BASE / "RIGHTS.md").read_text("utf-8")
+
+    def assert_local(self, value, relative_to=BASE):
+        u = urlparse(value)
+        self.assertFalse(u.scheme or u.netloc or u.path.startswith("/"), value)
+        path = (relative_to / unquote(u.path)).resolve()
+        self.assertTrue(path.is_relative_to(BASE), path)
+        self.assertTrue(path.is_file(), path)
+        self.assertGreater(path.stat().st_size, 0)
+
+    def test_navigation(self):
+        ids = [a["id"] for _, a in self.tags if "id" in a]
+        self.assertEqual(len(ids), len(set(ids)))
+        for tag, a in self.tags:
+            if a.get("href", "").startswith("#"):
+                self.assertIn(a["href"][1:], ids)
+            for field in ("for", "aria-controls", "aria-labelledby"):
+                for key in a.get(field, "").split():
+                    self.assertIn(key, ids)
+            if tag == "a" and a.get("target") == "_blank":
+                self.assertIn("noopener", a.get("rel", "").split())
+        self.assertEqual(sum(a.get("role") == "tabpanel" for _, a in self.tags), 3)
+        self.assertEqual(sum(a.get("role") == "tab" for _, a in self.tags), 3)
+
+    def test_static_resources(self):
+        for tag, a in self.tags:
+            self.assertNotIn(tag, ("iframe", "object", "embed", "form"))
+            for field in ("src", "srcset"):
+                if field in a:
+                    self.assert_local(a[field])
+            if tag == "link" and a.get("rel") in ("icon", "stylesheet", "apple-touch-icon"):
+                self.assert_local(a["href"])
+        for link in re.findall(r"url\(([^)]+)\)", self.css):
+            self.assert_local(link.strip(" '\""), BASE / "assets/ui")
+        for doc in ("README.md", "RIGHTS.md", "docs/methods.md", "benchmark/README.md"):
+            path = BASE / doc
+            for href in re.findall(r"\]\(([^)]+)\)", path.read_text("utf-8")):
+                if not href.startswith(("https://", "#")):
+                    self.assert_local(href, path.parent)
+        self.assert_local("assets/share/hakodate.jpg")
+
+    def test_credits_and_images(self):
+        photos = sorted((BASE / "assets/photos").glob("*.webp"))
+        self.assertEqual(len(photos), 8)
+        for p in photos:
+            self.assertIn(p.stem, self.js)
+            self.assertIn(p.name, self.rights)
+            self.assertEqual(p.read_bytes()[8:12], b"WEBP")
+        self.assertEqual(len(list((BASE / "assets/type").glob("*-OFL.txt"))), 3)
+        self.assertEqual(len(list((BASE / "assets/type").glob("*.woff"))), 3)
+        embedded = (BASE / "assets/art/offline.js").read_text("utf-8")
+        data = embedded.split("base64,", 1)[1].split('"', 1)[0]
+        self.assertEqual(base64.b64decode(data, validate=True)[8:12], b"WEBP")
+
+    def test_fictional_destinations(self):
+        places = [a["data-place"] for _, a in self.tags if "data-place" in a]
+        self.assertEqual(places, ["market", "slope", "summit", "harbor"])
+        for place in places:
+            self.assert_local("assets/art/" + place + ".webp")
+            for number in (1, 2):
+                self.assert_local(f"assets/photos/{place}-{number}.webp")
+        for element, maximum in (("swap", 6), ("feasible", 384), ("develop", 100)):
+            attrs, = [a for tag, a in self.tags if tag == "input" and a.get("id") == element]
+            self.assertEqual(attrs["type"], "range")
+            self.assertEqual((int(attrs["min"]), int(attrs["max"])), (0, maximum))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
