@@ -27,8 +27,8 @@
   document.documentElement.className = 'js'
   if (new URLSearchParams(location.search).get('lang') === 'en') document.documentElement.lang = 'en'
 </script>
-<link rel="stylesheet" href="assets/ui/atlas.css?v=2">
-<script defer src="assets/ui/atlas.js?v=3"></script>
+<link rel="stylesheet" href="assets/ui/atlas.css?v=3">
+<script defer src="assets/ui/atlas.js?v=4"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="sprite"><defs>
@@ -89,6 +89,7 @@
     <p class="kicker"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span lang="zh-CN" class="zh">Silicon Tourists</span><span lang="en" class="en">硅基游客</span></p>
     <h1 id="title"><span lang="zh-CN" class="zh">硅基游客</span><span lang="en" class="en">Silicon Tourists</span></h1>
     <p class="question"><span lang="zh-CN" class="zh">如果 AI 和你同游函馆，<br>它能猜中你的下一站吗？</span><span lang="en" class="en">If AI came with you to Hakodate,<br>could it guess your next stop?</span></p>
+    <p class="question greeting" hidden><span lang="zh-CN" class="zh">朋友给你留了一张同行票。<br>等到天黑，会不会同路？</span><span lang="en" class="en">A friend left you a ticket.<br>Will you share a stop by dusk?</span></p>
     <a class="primary depart" href="#journey"><span lang="zh-CN" class="zh">开始旅程</span><span lang="en" class="en">Start the journey</span> <svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></a>
   </div>
   <div class="hero-base">
@@ -145,6 +146,16 @@
         <h2 id="walk-title" tabindex="-1"><span lang="zh-CN" class="zh">天刚亮，先去哪儿？</span><span lang="en" class="en">Where do we start?</span></h2>
         <p id="walk-intro"><span lang="zh-CN" class="zh">我叫微光，是你的模拟旅伴。你选第一站，我来猜傍晚我们会在哪儿碰面。</span><span lang="en" class="en">I’m Glimmer, your simulated companion. Pick a first stop and I’ll guess where we’ll meet this evening.</span></p>
       </div>
+      <div id="held" hidden>
+        <svg class="ic ic-ticket" aria-hidden="true"><use href="#i-ticket"></use></svg>
+        <span><span lang="zh-CN" class="zh">朋友的票已收好，等你选完再拆。</span><span lang="en" class="en">Your friend’s ticket stays folded until dusk.</span></span>
+        <button data-action="forget" class="textlink"><span lang="zh-CN" class="zh">单人出发</span><span lang="en" class="en">Go solo</span></button>
+      </div>
+      <button id="together" data-action="compare" hidden aria-haspopup="dialog">
+        <span class="twins" aria-hidden="true"><svg class="ic ic-ticket"><use href="#i-ticket"></use></svg><svg class="ic ic-ticket"><use href="#i-ticket"></use></svg></span>
+        <span><b><span lang="zh-CN" class="zh">朋友的车票也到站了</span><span lang="en" class="en">Your friend’s ticket is here</span></b><span><span lang="zh-CN" class="zh">把两张票叠到光下，看看有没有同路的一段。</span><span lang="en" class="en">Hold both to the light. Did you share a stop?</span></span></span>
+        <svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg>
+      </button>
       <div id="choices" class="choices needs-js">
         <button class="print" data-place="market">
           <span class="print-art"><img src="assets/art/market.webp" width="1248" height="780" alt="" fetchpriority="low"></span>
@@ -198,6 +209,7 @@
             <button data-action="film" class="playtrip"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"></use></svg> <span lang="zh-CN" class="zh">回放这一天</span><span lang="en" class="en">Relive our day</span></button>
             <button data-action="peek" class="textlink"><svg class="ic ic-save" aria-hidden="true"><use href="#i-save"></use></svg><span lang="zh-CN" class="zh">题字与保存</span><span lang="en" class="en">Write & save</span></button>
           </div>
+          <button class="textlink offer-link" data-action="offer" aria-haspopup="dialog"><svg class="ic ic-ticket" aria-hidden="true"><use href="#i-ticket"></use></svg><span lang="zh-CN" class="zh">给朋友留一张同行票</span><span lang="en" class="en">Leave a ticket for a friend</span></button>
         </div>
         <div class="reveal">
           <p class="smallhead"><svg class="ic ic-ticket" aria-hidden="true"><use href="#i-ticket"></use></svg><span lang="zh-CN" class="zh">车票背面的预测</span><span lang="en" class="en">On the back of the ticket</span></p>
@@ -208,7 +220,7 @@
         </div>
       </div>
       <div class="walk-bottom">
-        <p><span lang="zh-CN" class="zh">微光按固定规则猜测，不调用在线 AI。你的选择仅留在本页。插画为想象场景，实景照片摄于不同日期。</span><span lang="en" class="en">Glimmer follows a fixed rule without live AI. Choices stay on this page. Drawings are imagined. Photos come from different dates.</span></p>
+        <p><span lang="zh-CN" class="zh">微光按固定规则猜测，不调用在线 AI。选择不上传，分享同行票时会带上两站。插画为想象场景，实景照片摄于不同日期。</span><span lang="en" class="en">Glimmer follows a fixed rule without live AI. The site collects no choices. Shared tickets include your two stops. Drawings are imagined. Photos come from different dates.</span></p>
         <div class="rewind needs-js"><button class="textlink" data-action="back" hidden><span lang="zh-CN" class="zh">回上一步</span><span lang="en" class="en">Go back</span></button>
         <button class="textlink" data-action="restart" hidden><svg class="ic ic-restart" aria-hidden="true"><use href="#i-restart"></use></svg><span lang="zh-CN" class="zh">重新出发</span><span lang="en" class="en">Start over</span></button></div>
       </div>
@@ -216,6 +228,48 @@
     <div class="skip-on"><a href="#matches" class="textlink"><span lang="zh-CN" class="zh">跳到配对实验</span><span lang="en" class="en">Skip to the matching experiment</span><svg class="ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg></a></div>
   </div>
 </section>
+<dialog id="offer" class="tandem-view" aria-labelledby="offer-title">
+  <button class="close" data-action="close-offer" aria-label="关闭同行票" data-label-en="Close invitation"><svg class="ic ic-close" aria-hidden="true"><use href="#i-close"></use></svg></button>
+  <div class="dispatch">
+    <div class="slip">
+      <p class="waybill"><svg class="ic ic-ticket" aria-hidden="true"><use href="#i-ticket"></use></svg> HAKODATE <span>01 / 02</span></p>
+      <h2 id="offer-title"><span lang="zh-CN" class="zh">另一张票，留给谁？</span><span lang="en" class="en">Who gets the other ticket?</span></h2>
+      <p><span lang="zh-CN" class="zh">让朋友也选两站。等灯亮了，把你们的票叠在一起，看看光从哪里透出来。</span><span lang="en" class="en">Let a friend pick two stops. At dusk, hold your tickets together and see where the light shines through.</span></p>
+      <div class="paper-route"><span id="posted-from"></span><span aria-hidden="true"></span><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg><span aria-hidden="true"></span><span id="posted-to"></span></div>
+    </div>
+    <div class="options">
+      <label for="invite-link"><span lang="zh-CN" class="zh">复制链接，亲手发给朋友</span><span lang="en" class="en">Copy the link and send it to a friend</span></label>
+      <input type="text" id="invite-link" readonly spellcheck="false" autocomplete="off" dir="ltr" aria-describedby="link-note">
+      <p id="link-note"><span lang="zh-CN" class="zh">链接只含你的两站，不含题字。拿到链接的人都能看这条路线。网站不会代发或回传朋友的选择。</span><span lang="en" class="en">Anyone with this link can see your two stops. It leaves out your note. The site sends no messages and never sends your friend’s choices back.</span></p>
+      <button class="primary" data-action="copy-ticket"><span lang="zh-CN" class="zh">复制同行票链接</span><span lang="en" class="en">Copy ticket link</span><svg class="ic ic-mail" aria-hidden="true"><use href="#i-mail"></use></svg></button>
+      <p id="copy-status" role="status"></p>
+      <div class="by-hand">
+        <button class="textlink" data-action="pass-ticket" aria-describedby="pass-note"><span lang="zh-CN" class="zh">收好我的票，换朋友出发</span><span lang="en" class="en">Fold my ticket & start a new day</span><svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></button>
+        <p id="pass-note"><span lang="zh-CN" class="zh">点完再把设备递给朋友。题字会清空，同行票会留下。离线也能玩。</span><span lang="en" class="en">Tap first, then pass the device. Your note will be cleared and the ticket kept. Works offline too.</span></p>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="lightbox" class="tandem-view" aria-labelledby="light-title">
+  <button class="close" data-action="close-light" aria-label="关闭双人票" data-label-en="Close the two tickets"><svg class="ic ic-close" aria-hidden="true"><use href="#i-close"></use></svg></button>
+  <div class="tabletop">
+    <canvas width="1440" height="1720" id="lit" role="img" aria-label="两张函馆同行票" data-label-en="Two tickets for Hakodate"></canvas>
+    <div class="light-tools">
+      <h2 id="light-title"><span lang="zh-CN" class="zh">把两张票叠到光下</span><span lang="en" class="en">Hold them to the light</span></h2>
+      <div class="light-copy">
+        <p id="light-how"><span lang="zh-CN" class="zh">实线是你，虚线是朋友。把上面的票往下拖，或点「对光」。同站的票孔会亮起来。</span><span lang="en" class="en">The solid line is yours. Dashes mark your friend’s route. Pull the top ticket down or tap “Align”. Shared stops light up.</span></p>
+        <span class="light-space" aria-hidden="true"></span>
+        <p id="light-result" role="status"></p>
+      </div>
+      <div class="aligner">
+        <button data-action="apart"><span lang="zh-CN" class="zh">分开</span><span lang="en" class="en">Apart</span></button>
+        <input id="align" type="range" min="0" max="100" step="1" value="0" aria-label="重叠两张票" data-label-en="Overlap the two tickets" aria-describedby="light-how">
+        <button data-action="overlay"><span lang="zh-CN" class="zh">对光</span><span lang="en" class="en">Align</span></button>
+      </div>
+      <button class="primary" data-action="save-pair"><span lang="zh-CN" class="zh">保存双人票</span><span lang="en" class="en">Save both tickets</span><svg class="ic ic-save" aria-hidden="true"><use href="#i-save"></use></svg></button>
+    </div>
+  </div>
+</dialog>
 <dialog id="post-view" aria-label="写一张明信片" data-label-en="Write a postcard">
   <button class="close" data-action="close" aria-label="关闭明信片" data-label-en="Close postcard"><svg class="ic ic-close" aria-hidden="true"><use href="#i-close"></use></svg></button>
   <div class="stationery">
@@ -400,7 +454,7 @@
     <div class="refs">
       <details id="design">
         <summary><span lang="zh-CN" class="zh">如何阅读这些结果？</span><span lang="en" class="en">How should I read the findings?</span><span class="toggle"><svg class="ic ic-plus" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary>
-        <p><span lang="zh-CN" class="zh">前两个互动完全虚构。选择不上传，也不会加入研究样本。微光只按设定的 80% 与 20% 规则猜测。</span><span lang="en" class="en">The first two chapters are fictional. Your choices stay in the page and never enter a research dataset. Glimmer follows the 80% and 20% rule.</span></p>
+        <p><span lang="zh-CN" class="zh">前两章是虚构互动。网站不采集选择，不将选择用于研究。自愿分享的同行票链接会告诉收件人你选的两站，不含题字。微光只按设定的 80% 与 20% 规则猜测。</span><span lang="en" class="en">The first two chapters are fictional. The site never collects choices or adds them to a dataset. If you share a ticket, its link reveals your two stops without your note. Glimmer follows the 80% and 20% rule.</span></p>
         <p><span lang="zh-CN" class="zh">研究手记展示探索性结果，尚未经过同行评审。公开材料包括汇总、方法和可逐项复算的虚构示例。现有证据不足以用模型取代游客访谈或真人调查。</span><span lang="en" class="en">The field notes present exploratory results without peer review. The public materials include summaries, methods and a reproducible fictional exercise. The evidence does not justify replacing travellers’ interviews or surveys.</span></p>
         <p><a href="https://github.com/VelVet8418/TouristSimBench-Atlas/blob/main/docs/methods.md" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">阅读完整方法与数表</span><span lang="en" class="en">Read the methods and tables</span> <svg class="ic ic-link" aria-hidden="true"><use href="#i-link"></use></svg></a></p>
       </details>
@@ -430,7 +484,7 @@
 <li><span lang="zh-CN" class="zh">山顶夜景</span><span lang="en" class="en">Night view</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Mount-Hakodate_Night-view.jpg">MaedaAkihiko</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
 <li><span lang="zh-CN" class="zh">仓库水道</span><span lang="en" class="en">Warehouse canal</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hakodate_Kanemori_Red_Brick_Warehouse_20231223b.jpg">掬茶</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
 <li><span lang="zh-CN" class="zh">红砖街灯</span><span lang="en" class="en">Brick warehouses</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Kanemori_Red_Brick_Warehouse_Hakodate_Hokkaido_pref_Japan12s5.jpg">663highland</a> · <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a></li></ul>
-        <p><span lang="zh-CN" class="zh">声景为浏览器实时合成。原创代码采用 MIT。项目原创插画、文字和视觉设计保留权利。可个人保存行程明信片。字体子集使用 SIL OFL 1.1。</span><span lang="en" class="en">Sound is synthesised in the browser. Original code is MIT-licensed. Original illustrations, writing and visual design are reserved. You may keep a postcard for personal use. Font subsets use SIL OFL 1.1.</span></p>
+        <p><span lang="zh-CN" class="zh">声景为浏览器实时合成。原创代码采用 MIT。项目原创插画、文字和视觉设计保留权利。可个人保存行程明信片和双人票。字体子集使用 SIL OFL 1.1。</span><span lang="en" class="en">Sound is synthesised in the browser. Original code is MIT-licensed. Original illustrations, writing and visual design are reserved. You may keep your postcard and paired tickets for personal use. Font subsets use SIL OFL 1.1.</span></p>
         <p><span lang="zh-CN" class="zh">网站由 GitHub Pages 托管，静态请求受其隐私政策约束。没有分析脚本、登录、表单或站内存储。</span><span lang="en" class="en">GitHub Pages serves the site under its own privacy policies. We use no analytics scripts, login, forms or browser storage.</span></p>
         <p><a href="https://github.com/VelVet8418/TouristSimBench-Atlas/blob/main/RIGHTS.md" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">授权与完整署名</span><span lang="en" class="en">Rights & full credits</span> <svg class="ic ic-link" aria-hidden="true"><use href="#i-link"></use></svg></a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">托管隐私政策</span><span lang="en" class="en">Hosting privacy</span></a></p>
       </details>

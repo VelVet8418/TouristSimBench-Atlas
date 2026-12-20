@@ -4,15 +4,15 @@
 
 **仅原创代码按 [MIT](LICENSE) 授权**，包括 Python 源码与测试、HTML 结构、CSS 声明、JavaScript 程序逻辑。混合文件也按内容分别适用。
 
-Original illustrations, graphic artwork, the project mark, editorial design, story, copy, research prose, translations and postcard artwork are © 2026 TouristSimBench, all rights reserved where applicable. These include the artwork in `assets/art/`, including the local-file image data in `offline.js`, `assets/share/`, the compass artwork, SVG drawings and text embedded in site files, the README files and essays. Visitors can keep their own postcard for personal use. Visitors retain their rights to any lines they write themselves. No general licence to republish the artwork or prose is granted. Nothing here restricts quotation, other lawful use, attribution requirements, or rights already granted by others.
+Original illustrations, graphic artwork, the project mark, editorial design, story, copy, research prose, translations and postcard artwork are © 2026 TouristSimBench, all rights reserved where applicable. These include the artwork in `assets/art/`, including the local-file image data in `offline.js`, `assets/share/`, the compass artwork, SVG drawings and text embedded in site files, the README files and essays. Visitors may keep their own postcard and paired tickets for personal use. Visitors retain their rights to any lines they write themselves. No general licence to republish the artwork or prose is granted. Nothing here restricts quotation, other lawful use, attribution requirements, or rights already granted by others.
 
-本项目原创插画、图形、美术设计、标识、故事、文案、研究文字、翻译与明信片图案保留相应权利。范围包括 `assets/art/` 中的插画和 `offline.js` 中的图像、`assets/share/`、图标、嵌在页面或脚本中的图形和文字、各 README 与文章。访客可留存自己的明信片作个人纪念，自行撰写的题字仍归访客享有相应权利。其他复制、改编、再发布请另行取得相应授权。法定引用、合理使用和原权利人已授予的许可不受影响。
+本项目原创插画、图形、美术设计、标识、故事、文案、研究文字、翻译与明信片图案保留相应权利。范围包括 `assets/art/` 中的插画和 `offline.js` 中的图像、`assets/share/`、图标、嵌在页面或脚本中的图形和文字、各 README 与文章。访客可留存自己的明信片与双人票作个人纪念，自行撰写的题字仍归访客享有相应权利。其他复制、改编、再发布请另行取得相应授权。法定引用、合理使用和原权利人已授予的许可不受影响。
 
 ## Photography · 摄影
 
-Wikimedia Commons file pages below give the title, creator and original licence. We resized each image, converted to WebP and removed metadata. Responsive views may show a crop or pan. Each photographic file in this edition is distributed under the licence indicated in its row, including CC BY-SA 4.0 for the two adapted photographs marked accordingly. Their share-alike terms stay with those images. No endorsement by the photographers or archives is implied. Downloadable illustrated postcards contain no third-party photographs.
+Wikimedia Commons file pages below give the title, creator and original licence. We resized each image, converted to WebP and removed metadata. Responsive views may show a crop or pan. Each photographic file in this edition is distributed under the licence indicated in its row, including CC BY-SA 4.0 for the two adapted photographs marked accordingly. Their share-alike terms stay with those images. No endorsement by the photographers or archives is implied. Downloadable illustrated postcards and paired tickets contain no third-party photographs.
 
-下列各张摄影作品均链接至 Wikimedia Commons 的对应档案页，按表中原许可单独提供。处理包括缩放、转 WebP、去元数据，屏幕可能裁切或移动取景。标注 CC BY-SA 4.0 的衍生照片继续以相同许可提供。摄影者与资料平台未为项目背书。可下载的插画明信片不含第三方摄影作品。
+下列各张摄影作品均链接至 Wikimedia Commons 的对应档案页，按表中原许可单独提供。处理包括缩放、转 WebP、去元数据，屏幕可能裁切或移动取景。标注 CC BY-SA 4.0 的衍生照片继续以相同许可提供。摄影者与资料平台未为项目背书。可下载的插画明信片和双人票不含第三方摄影作品。
 
 | Web file | Source title | Creator | Licence |
 |---|---|---|---|

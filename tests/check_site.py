@@ -92,6 +92,29 @@ class Site(unittest.TestCase):
             for finish in ("summit", "harbor"):
                 self.assertIn(f"'{start}-{finish}'", self.js)
 
+    def test_ticket_invitations(self):
+        field, = [a for tag, a in self.tags if a.get("id") == "invite-link"]
+        self.assertIn("readonly", field)
+        self.assertNotIn("name", field)
+        self.assertEqual(field["autocomplete"], "off")
+        panel, = [a for tag, a in self.tags if a.get("id") == "lit"]
+        self.assertEqual((panel["width"], panel["height"]), ("1440", "1720"))
+        pairs = re.findall(r"\['([0-9]{2})',\['(market|slope)','(summit|harbor)'\]\]", self.js)
+        self.assertEqual(len(pairs), 4)
+        self.assertEqual(len({c for c, _, _ in pairs}), 4)
+        self.assertEqual(len({(a, b) for _, a, b in pairs}), 4)
+        self.assertIn("navigator.clipboard.writeText(inviteLink.value)", self.js)
+        self.assertNotIn("clipboard.read", self.js)
+        self.assertEqual(self.js.count("inviteLink.value="), 2)
+        url = next(row.strip() for row in self.js.splitlines()
+                   if row.strip().startswith("inviteLink.value='https://"))
+        self.assertEqual(url, "inviteLink.value='https://velvet8418.github.io/TouristSimBench-Atlas/'+(lang()?'?lang=en':'')+'#ticket-'+code")
+        for forbidden in ("navigator.share", "XMLHttpRequest", "WebSocket", "document.cookie"):
+            self.assertNotIn(forbidden, self.js)
+        draw = self.js.split("function proofTickets(")[1].split("function illuminateTickets(")[0]
+        for forbidden in ("bank[", "photos/", "inscription", "postcard.", "clipboard"):
+            self.assertNotIn(forbidden, draw)
+
     def test_fictional_destinations(self):
         places = [a["data-place"] for _, a in self.tags if "data-place" in a]
         self.assertEqual(places, ["market", "slope", "summit", "harbor"])
@@ -99,7 +122,7 @@ class Site(unittest.TestCase):
             self.assert_local("assets/art/" + place + ".webp")
             for number in (1, 2):
                 self.assert_local(f"assets/photos/{place}-{number}.webp")
-        for element, maximum in (("swap", 6), ("feasible", 384), ("develop", 100)):
+        for element, maximum in (("swap", 6), ("feasible", 384), ("develop", 100), ("align", 100)):
             attrs, = [a for tag, a in self.tags if tag == "input" and a.get("id") == element]
             self.assertEqual(attrs["type"], "range")
             self.assertEqual((int(attrs["min"]), int(attrs["max"])), (0, maximum))

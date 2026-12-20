@@ -263,6 +263,7 @@ function setStage(refocus=false) {
       'Just because you chose the '+t(places[first].short).toLowerCase()+', I gave '+direction+' an 80% chance. You chose the '+t(places[last].short).toLowerCase()+'. This ticket’s Brier loss is '+(aligns?'0.04.':'0.64.')))
     renderPostcard()
   }
+  refreshTicket()
   if(refocus){
     const lane=$('#itinerary')
     lane.classList.remove('refresh')
@@ -271,9 +272,10 @@ function setStage(refocus=false) {
     title.focus({preventScroll:true})
     const top=lane.getBoundingClientRect().top
     const mast=$('.ribbon').offsetHeight
-    if (top<mast+35 || top>mast+120) {
-      window.scrollTo({top:Math.max(0,scrollY+top-mast-44),behavior:reduce.matches?'instant':'smooth'})
-    }
+    // Stop a previous chapter scroll before the new buttons become interactive.
+    // WebKit can otherwise finish the old animation after the scene has changed.
+    const target=(top<mast+35 || top>mast+120)?Math.max(0,scrollY+top-mast-44):scrollY
+    window.scrollTo({top:target,behavior:'instant'})
   }
 }
 function move(step){
@@ -457,6 +459,423 @@ action('save',async()=>{
   const link=document.createElement('a')
   link.download='Hakodate-'+story.first+'-'+story.last+(lang()?'-en':'-zh')+'.png'
   link.href=postcard.toDataURL('image/png')
+  link.click()
+})
+
+// A visitor may offer one of four routes. Nothing typed is read here.
+// The four short labels are for surprise, not secrecy. A fragment stays off HTTP requests.
+const tickets = new Map([
+  ['41',['market','summit']], ['72',['market','harbor']],
+  ['54',['slope','summit']], ['36',['slope','harbor']]
+])
+function readTicket(){
+  const parts=/^#ticket-(\d\d)$/.exec(location.hash)
+  return parts && tickets.get(parts[1]) || null
+}
+let companion=readTicket()
+const offer=$('#offer'), lightbox=$('#lightbox'), inviteLink=$('#invite-link')
+const lit=$('#lit'), align=$('#align')
+let lamp=null, lampFrame=0, offerVersion=0, publication=0
+function refreshTicket(){
+  $('.question:not(.greeting)').hidden=!!companion
+  $('.greeting').hidden=!companion
+  $('#held').hidden=!companion || story.step!==0
+  $('#together').hidden=!companion || story.step!==4
+  publication++
+  if(lamp){
+    lamp=null
+    grip=null
+    put('.light-space','')
+    cancelAnimationFrame(lampFrame)
+    lit.getContext('2d').clearRect(0,0,lit.width,lit.height)
+    lit.setAttribute('aria-label',tr('两张函馆同行票','Two tickets for Hakodate'))
+    put('#light-result','')
+  }
+}
+function detachCode(){
+  if(readTicket()){
+    try {history.replaceState(null,'',location.href.split('#')[0])} catch { /* Local file. */ }
+  }
+}
+function rowText(route,small=false){
+  return route.map(stop=>t(places[stop][small?'short':'name'])).join(' → ')
+}
+function ticketCode(first,last){
+  for(const [code,stops] of tickets){
+    if(stops[0]===first && stops[1]===last)return code
+  }
+}
+action('offer',()=>{
+  const code=ticketCode(story.first,story.last)
+  if(!code||story.step!==4||offer.open)return
+  put('#posted-from',t(places[story.first].short))
+  put('#posted-to',t(places[story.last].short))
+  inviteLink.value='https://velvet8418.github.io/TouristSimBench-Atlas/'+(lang()?'?lang=en':'')+'#ticket-'+code
+  put('#copy-status','')
+  offerVersion++
+  offer.showModal()
+  offer.scrollTop=0
+})
+inviteLink.addEventListener('click',()=>inviteLink.select())
+action('copy-ticket',async()=>{
+  if(!offer.open||!inviteLink.value)return
+  const v=offerVersion
+  try{
+    await navigator.clipboard.writeText(inviteLink.value)
+    if(offer.open&&v===offerVersion)put('#copy-status',tr('同行票链接已复制。','Ticket link copied.'))
+  }catch{
+    if(!offer.open||v!==offerVersion)return
+    inviteLink.focus()
+    inviteLink.select()
+    put('#copy-status',tr('已选中链接，请手动复制。','Link selected. Copy it manually.'))
+  }
+})
+function cleanOffer(){
+  offerVersion++
+  inviteLink.value=''
+  for(const id of ['#posted-from','#posted-to','#copy-status'])put(id,'')
+}
+offer.addEventListener('close',()=>{if(!offer.open)cleanOffer()})
+action('close-offer',()=>offer.close())
+action('close-light',()=>lightbox.close())
+for(const popup of [offer,lightbox])popup.addEventListener('click',e=>{if(e.target===popup)popup.close()})
+action('pass-ticket',()=>{
+  if(!offer.open||story.step!==4)return
+  offer.close()
+  cleanOffer()
+  detachCode()
+  companion=[story.first,story.last]
+  for(const id of ['#forecast','#explanation','#credit','#voice','#photo-change'])put(id,'')
+  $('.plate-back').replaceChildren()
+  $('.plate-front').replaceChildren()
+  inscription.placeholder=''
+  move(0)
+})
+action('forget',()=>{
+  detachCode()
+  companion=null
+  setStage(true)
+})
+addEventListener('hashchange',()=>{
+  const incoming=readTicket()
+  if(!incoming || companion===incoming)return
+  if(lightbox.open)lightbox.close()
+  if(offer.open)offer.close()
+  companion=incoming
+  refreshTicket()
+})
+
+function meeting(a,b){
+  const am=a[0]===b[0],pm=a[1]===b[1]
+  const stops=[am?a[0]:null,pm?a[1]:null].filter(Boolean)
+  let title,lines
+  if(am&&pm){
+    title=tr('早晚，都在一起','Together at both stops')
+    lines=tr(['两张票叠在一起，','光从同样的两个小孔里透出来。'],
+             ['Two tickets, held together.','Light pours through the same two holes.'])
+  }else if(am){
+    title=tr('一起出发，各看一盏灯','The same morning, two evenings')
+    lines=tr(['早晨并肩出发。入夜，一人看万家灯火，','一人看它们在水里晃。'],
+             ['At dusk, one of us saw the city lights.','The other saw them sway on the water.'])
+  }else if(pm){
+    title=tr('在傍晚相遇','We met at dusk')
+    lines=tr(['一个从朝市来，一个从坡上来。','天一暗，两张票盖上了同一枚章。'],
+             ['One from the market, one down the hill.','At dusk, the same stamp on both tickets.'])
+  }else{
+    title=tr('不同的路，同一座城','Two paths, one city')
+    lines=tr(['一个人站在山上数灯，','另一个人，正从灯下走过。'],
+             ['One of us counted lights from the summit.','The other walked beneath one.'])
+  }
+  const summary=stops.length ? tr('同站 · ','Shared · ')+rowText(stops) : tr('两站都不同','No stops in common')
+  return {stops,summary,title,lines}
+}
+
+// Paint two separately punched paper tickets. Their holes only light up when registered.
+// All pictures here are original prints from the atlas. No photographs enter the PNG.
+function proofTickets(own,peer,context,sheet){
+  const result=meeting(own,peer)
+  const W=1440,H=1720,tw=1320,th=536
+  const ink='#122f42',warm='#b34125',cool='#076a6b',gold='#ffcf87',white='#fff8e9'
+  const face='Atlas, "Microsoft YaHei", sans-serif',book='Journal, Mincho, "Songti SC", serif'
+  const names=[tr('你','You'),tr('朋友','Friend')]
+  const night=document.createElement('canvas')
+  let c=context
+  function layer(target){
+    const cv=target||document.createElement('canvas')
+    cv.width=target?W:tw
+    cv.height=target?H:th
+    c=cv.getContext('2d')
+    return cv
+  }
+  function type(text,x,y,size,col=ink,style=book,align='center',width=W){
+    c.fillStyle=col;c.font=(style===face?'650 ':'530 ')+size+'px '+style
+    c.textAlign=align;c.textBaseline='middle'
+    c.fillText(text,x,y,width)
+  }
+  function dot(x,y,r,col,stroke=null,wt=1){
+    c.beginPath();c.arc(x,y,r,0,Math.PI*2)
+    if(col){c.fillStyle=col;c.fill()}
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=wt;c.stroke()}
+  }
+  function line(x1,y1,x2,y2,col,wt=2){
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2)
+    c.strokeStyle=col;c.lineWidth=wt;c.stroke()
+  }
+  function star(x,y,s,col){
+    c.beginPath()
+    for(let j=0;j<8;j++){
+      const a=j*Math.PI/4,r=j%2===0?s:.26*s
+      c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r*1.22)
+    }
+    c.closePath();c.fillStyle=col;c.fill()
+  }
+  function artAt(stop,x,y,w,h){
+    const i=postKeys.indexOf(stop)
+    if(sheet)c.drawImage(sheet,(i%2)*832,Math.floor(i/2)*520,832,520,x,y,w,h)
+    else c.drawImage(art[stop],x,y,w,h)
+  }
+  function background(){
+    layer(night)
+    artAt('summit',0,124,W,900)
+    artAt('harbor',0,836,W,900)
+    const dark=c.createLinearGradient(0,0,0,H)
+    for(const [v,z] of [[0,'#051729f7'],[.075,'#061b34ff'],[.19,'#092347b8'],[.29,'#03152ecc'],[.38,'#0c214788'],[.48,'#0d2843f6'],[.49,'#112844fa'],[.65,'#0d233c9e'],[.75,'#0b233ddf'],[1,'#061b33ff']])dark.addColorStop(v,z)
+    c.fillStyle=dark;c.fillRect(0,0,W,H)
+    for(let i=0;i<247;i++){
+      const x=(i*301.371)%W,y=((i+17)*197.673)%H
+      if(y>610&&y<1360)continue
+      if(i%13===0)star(x,y,7,'#ffeeae91')
+      else dot(x,y,1+i%4*.43,'#fffbed83')
+    }
+    c.strokeStyle='#efcf965f';c.lineWidth=2;c.strokeRect(25,25,W-50,H-50)
+    star(87,85,15,gold)
+    type('TouristSimBench',124,85,38,white,face,'left')
+    type('HAKODATE    /    JAPAN',1360,85,31,gold,face,'right')
+    line(77,140,1363,140,'#e7e0ce60')
+    line(77,1584,1363,1584,'#e7e0ce60')
+    type('© TouristSimBench    /    Silicon Tourists',79,1641,28,white,face,'left')
+    type(tr('函馆同行票　·　双人纪念','TICKETS FOR TWO'),1363,1641,31,gold,lang()?face:book,'right')
+    for(const [n,stops] of [own,peer].entries()){
+      const y=n?1514:209
+      const col=n?'#94ffed':'#ffb688'
+      c.save();if(n)c.setLineDash([15,10])
+      line(90,y,183,y,col,8);c.restore()
+      type(names[n],212,y,49,col,book,'left')
+      type(rowText(stops),1350,y,49,white,book,'right',930)
+    }
+  }
+  const pins={market:[487,194],slope:[487,382],summit:[833,194],harbor:[833,382]}
+  function paper(choice,role){
+    const card=layer()
+    const tint=role===1?'#e2f0e5':'#fff5df'
+    // Scalloped stock, including a deeper semicircular notch on each side.
+    c.fillStyle=tint;c.fillRect(0,0,tw,th)
+    c.globalCompositeOperation='destination-out'
+    for(const x of [0,tw]){
+      for(let y=2;y<=th;y+=19)dot(x,y,6.2,'black')
+      dot(x,th/2,29,'black')
+    }
+    c.globalCompositeOperation='source-over'
+    c.strokeStyle=role===1?'#559492':'#af724e';c.lineWidth=2
+    c.strokeRect(45,21,1230,494)
+    type('08:00',82,71,36,ink,face,'left')
+    type('18:00',1238,71,36,ink,face,'right')
+    type('H K D    /    4 1 ° 4 5 ′   N',660,70,27,role===1?cool:warm,face)
+    line(227,71,453,71,'#948974');line(867,71,1093,71,'#948974')
+    for(const [stop,[x,y]] of Object.entries(pins)){
+      const left=x<660
+      const sx=left?79:1036
+      c.fillStyle='#fdfbf1'
+      c.fillRect(sx-7,y-72,219,144)
+      artAt(stop,sx,y-64,205,128)
+      c.strokeStyle='#162b3946';c.lineWidth=2;c.strokeRect(sx,y-64,205,128)
+      type(t(places[stop].short),left?366:954,y,lang()?43:49,ink,book,'center',151)
+      const on=choice.includes(stop)
+      dot(x,y,34,null,on?role===1?cool:warm:'#b6ae9e',on?6:2)
+      if(!on)dot(x,y,7,'#998e797d')
+    }
+    line(79,482,499,482,'#a8987b');line(821,482,1241,482,'#a8987b')
+    type(role===2?'01   +   02':role===1?'02     /     02':'01     /     02',660,481,30,role===1?cool:warm,face)
+    return card
+  }
+  function connect(stops,col,yOff,dash){
+    const [x,y]=pins[stops[0]],[u,v]=pins[stops[1]]
+    c.save()
+    c.strokeStyle=col;c.lineCap='round';c.lineWidth=11
+    if(dash)c.setLineDash([12,21])
+    c.beginPath();c.moveTo(x+34,y+yOff)
+    c.bezierCurveTo(x+145,y+yOff,u-145,v+yOff,u-34,v+yOff)
+    c.stroke();c.restore()
+  }
+  function punch(stops,role){
+    const base=paper(stops,role)
+    const col=role?cool:warm
+    connect(stops,col,0,role)
+    for(const k of stops){
+      const [x,y]=pins[k]
+      dot(x,y,24,'#0a2537')
+      dot(x,y,19,null,'#ffffff46',2)
+    }
+    return base
+  }
+  function stack(){
+    const base=paper([],2)
+    const same=result.stops.length===2
+    connect(own,warm,same?-10:0,false)
+    connect(peer,cool,same?10:0,true)
+    for(const k of new Set(own.concat(peer))){
+      const [x,y]=pins[k]
+      if(result.stops.includes(k)){
+        dot(x,y,36,ink)
+        dot(x,y,29,'#f89c44')
+        const light=c.createRadialGradient(x,y,1,x,y,83)
+        light.addColorStop(0,'#fffef5');light.addColorStop(.23,'#fff2a6')
+        light.addColorStop(.53,'#ffba3399');light.addColorStop(1,'#ffd52800')
+        dot(x,y,83,light);star(x,y,45,'#fffef1')
+      }else{
+        const col=own.includes(k)?warm:cool
+        dot(x,y,34,'#fff2da',col,6)
+        dot(x,y,23,col)
+      }
+    }
+    return base
+  }
+  background()
+  const a=punch(own,0),b=punch(peer,1),joined=stack()
+  c=context
+  function stamp(slip,y){
+    c.save()
+    c.shadowColor='#0310238a';c.shadowBlur=25;c.shadowOffsetY=12
+    c.drawImage(slip,60,Math.round(y));c.restore()
+  }
+  function draw(percent){
+    c.save()
+    c.drawImage(night,0,0)
+    const k=percent/100
+    const alpha=Math.max(0,(k-.91)/.09)
+    const words=Math.min(1,Math.max(0,(k-.73)/.27))
+    if(k<1){
+      stamp(b,913-321*k)
+      stamp(a,271+321*k)
+    }
+    if(alpha>0){
+      c.globalAlpha=Math.min(1,alpha)
+      stamp(joined,592)
+    }
+    if(words>0){
+      c.globalAlpha=words
+      type(result.title,720,381,lang()?76:80,white,book,'center',1224)
+      type(result.summary,720,493,47,gold,book,'center',1230)
+      star(720,1205,21,gold)
+      for(let i=0;i<2;i++)type(result.lines[i],720,1294+i*78,lang()?53:55,white,book,'center',1258)
+    }
+    c.restore()
+  }
+  const desc=names[0]+' · '+rowText(own)+' / '+names[1]+' · '+rowText(peer)
+  return {draw,result,desc}
+}
+
+function illuminateTickets(value,ring=false){
+  if(!lamp)return
+  const amount=Math.max(0,Math.min(100,Math.round(value)))
+  align.value=String(amount)
+  const label=amount===100?tr('已对齐','Aligned'):amount===0?tr('已分开','Apart'):amount+'%'
+  align.setAttribute('aria-valuetext',label)
+  lamp.draw(amount)
+  const complete=amount===100,was=lightbox.classList.contains('registered')
+  lightbox.classList.toggle('registered',complete)
+  const phrase=complete?lamp.caption:''
+  if($('#light-result').textContent!==phrase)put('#light-result',phrase)
+  lit.setAttribute('aria-label',lamp.desc+(complete?' · '+phrase:''))
+  if(complete&&!was&&ring)tone('open')
+}
+function shine(goal){
+  cancelAnimationFrame(lampFrame)
+  if(!lamp||!lightbox.open)return
+  const from=Number(align.value)
+  if(reduce.matches||from===goal)return illuminateTickets(goal,true)
+  const t0=performance.now()
+  function run(now){
+    if(!lightbox.open||!lamp)return
+    const t=Math.min(1,(now-t0)/850)
+    illuminateTickets(from+(goal-from)*(.5-.5*Math.cos(Math.PI*t)),true)
+    if(t<1)lampFrame=requestAnimationFrame(run)
+  }
+  lampFrame=requestAnimationFrame(run)
+}
+// Pull either piece of paper towards the other. The range and buttons offer the same action.
+let grip=null,guardMouse=0
+function holdTicket(y,id){
+  if(grip||!lamp||!lightbox.open)return false
+  const frame=lit.getBoundingClientRect()
+  const pos=(y-frame.top)/frame.height
+  if(pos<.13||pos>.86)return false
+  cancelAnimationFrame(lampFrame)
+  grip={id,start:y,from:Number(align.value),dy:(pos<.5?1:-1)*frame.height*321/1720}
+  return true
+}
+function slideTicket(y,id){
+  if(grip?.id===id)illuminateTickets(grip.from+100*(y-grip.start)/grip.dy,true)
+}
+function releaseTicket(y,id){
+  if(grip?.id!==id)return
+  const tap=Math.abs(y-grip.start)<4
+  const toward=grip.from<50
+  if(!tap)slideTicket(y,id)
+  grip=null
+  if(tap)shine(toward?100:0)
+  else if(+align.value>=86)shine(100)
+  else if(+align.value<=9)shine(0)
+}
+lit.addEventListener('pointerdown',e=>{
+  if(e.button===0&&e.isPrimary&&holdTicket(e.clientY,e.pointerId)){
+    e.preventDefault()
+    lit.setPointerCapture(e.pointerId)
+  }
+})
+lit.addEventListener('pointermove',e=>slideTicket(e.clientY,e.pointerId))
+lit.addEventListener('pointerup',e=>{
+  guardMouse=performance.now()+460
+  releaseTicket(e.clientY,e.pointerId)
+})
+for(const event of ['lostpointercapture','pointercancel']){
+  lit.addEventListener(event,e=>{if(grip?.id===e.pointerId)grip=null})
+}
+// Some touch-capable browsers dispatch mouse events without pointer events.
+lit.addEventListener('mousedown',e=>{
+  if(e.button===0&&performance.now()>=guardMouse&&holdTicket(e.clientY,'mouse'))e.preventDefault()
+})
+addEventListener('mousemove',e=>{if(grip?.id==='mouse')slideTicket(e.clientY,'mouse')})
+addEventListener('mouseup',e=>{if(grip?.id==='mouse')releaseTicket(e.clientY,'mouse')})
+addEventListener('blur',()=>{grip=null})
+align.addEventListener('input',()=>{cancelAnimationFrame(lampFrame);illuminateTickets(Number(align.value),true)})
+action('apart',()=>shine(0))
+action('overlay',()=>shine(100))
+lightbox.addEventListener('close',()=>{grip=null;cancelAnimationFrame(lampFrame)})
+action('compare',async()=>{
+  const v=++publication
+  try {
+    const ready=location.protocol==='file:'?getSheet():Promise.all(postKeys.map(k=>art[k].decode())).then(()=>null)
+    const [,sheet]=await Promise.all([document.fonts.ready,ready])
+    if(v!==publication||story.step!==4||!companion||lightbox.open)return
+    lamp=proofTickets([story.first,story.last],companion,lit.getContext('2d'),sheet)
+    lamp.caption=lamp.result.summary+' · '+lamp.result.lines.join(lang()?' ':'')
+    put('.light-space',lamp.caption)
+    illuminateTickets(0)
+    lightbox.showModal()
+    lightbox.scrollTop=0
+    tone('page')
+  }catch{
+    note(tr('请检查插画文件能否打开，再试一次。','Check that the illustrated prints are available and try again.'))
+  }
+})
+action('save-pair',()=>{
+  if(!lamp||!lightbox.open)return
+  cancelAnimationFrame(lampFrame)
+  illuminateTickets(100)
+  const link=document.createElement('a')
+  link.href=lit.toDataURL('image/png')
+  link.download='Hakodate-for-two-'+(lang()?'en':'zh')+'.png'
   link.click()
 })
 
