@@ -168,6 +168,12 @@ function develop(number, animate=false) {
   }
 }
 scrubber.addEventListener('input',e=>develop(+e.target.value))
+// WebKit treats arrow keys on an RTL range differently. Move the visible edge with the key.
+scrubber.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault()
+  develop(Math.min(100,Math.max(0,+scrubber.value+(e.key==='ArrowLeft'?1:-1))))
+})
 action('drawing',()=>develop(0))
 action('reality',()=>develop(100))
 function citation(label,href){
