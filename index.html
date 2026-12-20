@@ -27,8 +27,10 @@
   document.documentElement.className = 'js'
   if (new URLSearchParams(location.search).get('lang') === 'en') document.documentElement.lang = 'en'
 </script>
-<link rel="stylesheet" href="assets/ui/atlas.css?v=3">
-<script defer src="assets/ui/atlas.js?v=4"></script>
+<link rel="stylesheet" href="assets/ui/atlas.css?v=5">
+<link rel="stylesheet" href="assets/ui/tram.css?v=5">
+<script defer src="assets/ui/tram.js?v=5"></script>
+<script defer src="assets/ui/atlas.js?v=5"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="sprite"><defs>
@@ -313,8 +315,120 @@
         <button data-action="play" aria-label="播放" data-label-en="Play"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"></use></svg><svg class="ic ic-pause" aria-hidden="true"><use href="#i-pause"></use></svg><svg class="ic ic-restart" aria-hidden="true"><use href="#i-restart"></use></svg></button>
         <button data-action="next" aria-label="下一幕" data-label-en="Next scene"><svg class="ic ic-next" aria-hidden="true"><use href="#i-next"></use></svg></button>
       </div>
+      <button data-action="tram" class="ride-when-ready" aria-haspopup="dialog" hidden><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span lang="zh-CN" class="zh">赶上末班电车</span><span lang="en" class="en">The last tram</span> <svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></button>
       <span class="film-help"><span lang="zh-CN" class="zh">画面为不同日期的实景与插画</span><span lang="en" class="en">Photos from different dates & illustrations</span></span>
     </div>
+  </div>
+</dialog>
+
+<dialog id="tram" aria-labelledby="tram-label" data-act="board">
+  <div class="carriage">
+    <div class="car-top">
+      <div class="rail-brand"><span aria-hidden="true">39</span><span id="tram-label"><span lang="zh-CN" class="zh">末班电车</span><span lang="en" class="en">The Last Tram</span></span></div>
+      <div class="rail-tools">
+        <button class="language" data-action="language" aria-label="Switch to English" data-label-en="切换至简体中文"><svg class="ic ic-globe" aria-hidden="true"><use href="#i-globe"></use></svg><span lang="zh-CN" class="zh">EN</span><span lang="en" class="en">中文</span></button>
+        <button id="rail-motion" type="button" aria-pressed="false" aria-label="暂停画面动态" data-label-en="Pause scenery" hidden><svg class="ic ic-pause" aria-hidden="true"><use href="#i-pause"></use></svg><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"></use></svg></button>
+        <button class="sound" data-action="audio" aria-pressed="false" aria-label="声景" data-label-en="Soundscape">
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="when-off"><span lang="zh-CN" class="zh">开启声景</span><span lang="en" class="en">Sound on</span></span><span class="when-on"><span lang="zh-CN" class="zh">关闭声景</span><span lang="en" class="en">Sound off</span></span>
+      </button>
+        <button type="button" id="get-off" aria-label="离开电车" data-label-en="Leave the tram"><svg class="ic ic-close" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+    </div>
+    <div class="tram-warning" role="status" hidden><span lang="zh-CN" class="zh">当前浏览器不支持声景。</span><span lang="en" class="en">Sound is unavailable in this browser.</span></div>
+    <section class="arrival-platform" aria-labelledby="tram-title" data-scene="board">
+      <div role="img" class="redcar" aria-label="入夜的海边，你和微光在等一辆亮着灯的红电车。" data-label-en="After dark, you and Glimmer wait by the sea for a red tram glowing with light."></div>
+      <div class="tram-opening">
+        <p class="ride-kicker"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span lang="zh-CN" class="zh">函馆 · 想象中的夜班车</span><span lang="en" class="en">Hakodate · An imagined night ride</span></p>
+        <h2 tabindex="-1" id="tram-title">末班电车</h2>
+        <p id="next-to-me"></p>
+        <div class="night-actions">
+          <button type="button" class="primary" id="rail-board"><span lang="zh-CN" class="zh">和微光上车</span><span lang="en" class="en">Ride with Glimmer</span> <svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></button>
+          <button type="button" data-rail="pane" class="car-text"><span lang="zh-CN" class="zh">直接去窗边</span><span lang="en" class="en">Go straight to the window</span></button>
+        </div>
+      </div>
+    </section>
+    <section class="seated" aria-labelledby="task-line" data-scene="seats" hidden>
+      <div class="car-content">
+        <div class="car-intro">
+          <div class="conductor">
+            <p class="ride-kicker"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span lang="zh-CN" class="zh">微光 · 虚构游戏</span><span lang="en" class="en">Glimmer · Fictional game</span></p>
+            <h2 tabindex="-1" id="task-line"></h2>
+            <p id="task-clue"></p>
+          </div>
+          <div class="correct-board">
+            <div><b id="rail-tally">6</b><span> / 12</span></div>
+            <p><span lang="zh-CN" class="zh">按票猜中</span><span lang="en" class="en">Guesses right</span></p>
+          </div>
+        </div>
+        <div class="view-rules">
+          <span><span lang="zh-CN" class="zh">看早票，猜傍晚</span><span lang="en" class="en">Read the ticket, guess the evening</span></span>
+          <b><span lang="zh-CN" class="zh">朝市</span><span lang="en" class="en">Market</span> <svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg> <span lang="zh-CN" class="zh">山顶</span><span lang="en" class="en">Summit</span></b>
+          <b><span lang="zh-CN" class="zh">坡道</span><span lang="en" class="en">Slope</span> <svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg> <span lang="zh-CN" class="zh">港边</span><span lang="en" class="en">Harbour</span></b>
+        </div>
+        <div id="cabins" role="group" aria-label="面前六人的车票" data-label-en="Six tickets in front of us"></div>
+        <div id="two-stories" hidden>
+          <p><b>06</b><span lang="zh-CN" class="zh">“我在朝市买了两个橘子。到了港边，分了一个给摆渡人。”</span><span lang="en" class="en">“I bought two mandarins at the market. Down at the harbour, I gave one to the ferryman.”</span></p>
+          <p><b>07</b><span lang="zh-CN" class="zh">“早上在坡道画海。傍晚上了山，把整座城画在了背面。”</span><span lang="en" class="en">“I sketched the sea from the slope. At the summit I turned the page over and drew the whole city.”</span></p>
+        </div>
+        <div id="cabin-tools">
+          <div class="rail-note"><p id="car-prompt"></p><span class="sr" id="rail-live" role="status"></span></div>
+          <div class="hand">
+            <button id="rail-again" type="button" class="car-text"><svg class="ic ic-restart" aria-hidden="true"><use href="#i-restart"></use></svg> <span lang="zh-CN" class="zh">重来</span><span lang="en" class="en">Reset</span></button>
+            <button id="rail-tip" type="button" class="car-text"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span lang="zh-CN" class="zh">帮我换一对</span><span lang="en" class="en">Swap a pair for me</span></button>
+            <button id="rail-continue" type="button" class="primary" hidden><span></span> <svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></button>
+          </div>
+        </div>
+        <div class="car-footer">
+          <small><span lang="zh-CN" class="zh">固定规则 · 另六人的票已核对，全部猜中</span><span lang="en" class="en">Fixed rule · The other six tickets are verified. All six guesses were right.</span></small>
+          <button type="button" class="car-text" data-rail="pane"><span lang="zh-CN" class="zh">去窗边</span><span lang="en" class="en">Window seat</span> <svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></button>
+        </div>
+      </div>
+    </section>
+    <section class="window-scene" data-scene="pane" aria-labelledby="by-glass" hidden>
+      <div class="pane-content">
+        <p class="ride-kicker"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span lang="zh-CN" class="zh">微光 · 靠窗的位子</span><span lang="en" class="en">Glimmer · The window seat</span></p>
+        <h2 id="by-glass" tabindex="-1"><span lang="zh-CN" class="zh">你画一笔，我接一笔。</span><span lang="en" class="en">You draw a line. I’ll add to it.</span></h2>
+        <p id="glass-prompt"><span lang="zh-CN" class="zh">在雾气上随手画画。停下来，等我一下。</span><span lang="en" class="en">Draw on the misted glass, then lift your finger. Give me a moment.</span></p>
+        <div class="window-frame">
+          <div id="rail-window">
+            <div class="moving-sea" aria-hidden="true"></div>
+            <div class="passing" aria-hidden="true"></div>
+            <canvas id="mist" role="img" aria-describedby="glass-prompt" aria-label="车窗起了雾。画一条线，或用下面的画星星按钮。" data-label-en="A misty window. Trace a line or use the star button below."></canvas>
+            <canvas id="answering" aria-hidden="true"></canvas>
+            <div class="rail-reflection" aria-hidden="true"></div>
+          </div>
+          <div class="glass-corner" aria-hidden="true">39</div>
+        </div>
+        <p class="sr" role="status" id="rail-whisper"></p>
+        <div class="window-tools">
+          <button type="button" class="car-text" id="trace-star"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span lang="zh-CN" class="zh">一起画颗星</span><span lang="en" class="en">Draw a star together</span></button>
+          <button type="button" class="car-text" id="fog"><svg class="ic ic-restart" aria-hidden="true"><use href="#i-restart"></use></svg> <span lang="zh-CN" class="zh">呵一口气</span><span lang="en" class="en">Fog it up</span></button>
+          <button type="button" class="primary" id="rail-album"><span lang="zh-CN" class="zh">看白天的 39 号</span><span lang="en" class="en">See No. 39 by day</span> <svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></button>
+        </div>
+        <button type="button" class="car-text back-seats" data-rail="seats"><svg class="ic ic-prev" aria-hidden="true"><use href="#i-prev"></use></svg> <span lang="zh-CN" class="zh">回到乘客身边</span><span lang="en" class="en">Back to the other passengers</span></button>
+      </div>
+    </section>
+    <section class="tram-archive" data-scene="album" aria-labelledby="car-title" hidden>
+      <div class="archive-content">
+        <p class="ride-kicker"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span lang="zh-CN" class="zh">函馆市电 · 实景相册</span><span lang="en" class="en">Hakodate City Tram · Photographs</span></p>
+        <h2 id="car-title" tabindex="-1"><span lang="zh-CN" class="zh">原来，白天是这样的。</span><span lang="en" class="en">So this is it in daylight.</span></h2>
+        <p id="car-outro"></p>
+        <figure class="original-tram">
+          <button type="button" id="turn-photo" aria-label="切换到另一张照片" data-label-en="Show the other photograph">
+            <span class="photo-mount"><img id="real-tram" alt=""></span>
+            <span class="capture-label"><span id="car-date"></span> <span id="car-flip"></span> <svg class="ic ic-slide" aria-hidden="true"><use href="#i-slide"></use></svg></span>
+          </button>
+          <figcaption id="car-credit"></figcaption>
+        </figure>
+        <p class="source-limit"><span lang="zh-CN" class="zh">两张照片摄于不同年份。夜里的行车路线、乘客和对话都是虚构的。</span><span lang="en" class="en">Two photographs, years apart. The night route, passengers and conversations are fictional.</span></p>
+        <div class="window-tools">
+          <button type="button" class="car-text" data-rail="pane"><svg class="ic ic-prev" aria-hidden="true"><use href="#i-prev"></use></svg> <span lang="zh-CN" class="zh">回到窗边</span><span lang="en" class="en">Window seat</span></button>
+          <button type="button" class="car-text" id="tram-reset"><svg class="ic ic-restart" aria-hidden="true"><use href="#i-restart"></use></svg> <span lang="zh-CN" class="zh">再坐一趟</span><span lang="en" class="en">Ride again</span></button>
+          <button type="button" class="primary" id="rail-end"><span></span> <svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></button>
+        </div>
+      </div>
+    </section>
   </div>
 </dialog>
 
@@ -365,6 +479,14 @@
       <p><span lang="zh-CN" class="zh">当前共有</span><span lang="en" class="en">Possible evening assignments at this setting</span> <strong id="ways">1</strong> <span lang="zh-CN" class="zh">种傍晚分配，图上只画出其中一种。假设全部 924 种分配等可能，微光的平均损失为 0.34。等可能仅是演示假设。</span><span lang="en" class="en">in all. The diagram shows one of them. Giving all 924 assignments equal weight yields a mean loss of 0.34. Equal weighting is a teaching assumption.</span></p>
       <a class="textlink" href="https://github.com/VelVet8418/TouristSimBench-Atlas/tree/main/benchmark" rel="noopener" target="_blank"><span lang="zh-CN" class="zh">用 Python 枚举分配</span><span lang="en" class="en">Enumerate the assignments in Python</span><svg class="ic ic-link" aria-hidden="true"><use href="#i-link"></use></svg></a>
     </details>
+    <button class="needs-js night-stop" type="button" aria-haspopup="dialog" data-action="tram">
+      <span class="ride-cover">
+        <span class="ride-kicker"><svg class="ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg> <span lang="zh-CN" class="zh">虚构尾声 · 函馆</span><span lang="en" class="en">Fictional epilogue · Hakodate</span></span>
+        <span class="ride-name"><span lang="zh-CN" class="zh">末班电车</span><span lang="en" class="en">The Last Tram</span></span>
+        <span class="ride-offer"><span lang="zh-CN" class="zh">我给你留了靠窗的位子。</span><span lang="en" class="en">I saved you the window seat.</span></span>
+        <span class="ride-join"><span lang="zh-CN" class="zh">和微光上车</span><span lang="en" class="en">Ride with Glimmer</span> <svg class="ic ic-right" aria-hidden="true"><use href="#i-right"></use></svg></span>
+      </span>
+    </button>
     <a class="notes-link" href="#fieldnotes"><span lang="zh-CN" class="zh">如果换成真实调查呢？</span><span lang="en" class="en">What about real surveys?</span><svg class="ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg></a>
   </div>
 </section>
@@ -483,7 +605,9 @@
 <li><span lang="zh-CN" class="zh">函馆山暮色</span><span lang="en" class="en">Summit at dusk</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hokkaido_Hakodate_night_view_xl.jpg">洞内定晴</a> / <a href="https://search.find47.jp/ja/i/iLKeL" target="_blank" rel="noopener">FIND/47</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
 <li><span lang="zh-CN" class="zh">山顶夜景</span><span lang="en" class="en">Night view</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Mount-Hakodate_Night-view.jpg">MaedaAkihiko</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
 <li><span lang="zh-CN" class="zh">仓库水道</span><span lang="en" class="en">Warehouse canal</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hakodate_Kanemori_Red_Brick_Warehouse_20231223b.jpg">掬茶</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
-<li><span lang="zh-CN" class="zh">红砖街灯</span><span lang="en" class="en">Brick warehouses</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Kanemori_Red_Brick_Warehouse_Hakodate_Hokkaido_pref_Japan12s5.jpg">663highland</a> · <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a></li></ul>
+<li><span lang="zh-CN" class="zh">红砖街灯</span><span lang="en" class="en">Brick warehouses</span> · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Kanemori_Red_Brick_Warehouse_Hakodate_Hokkaido_pref_Japan12s5.jpg">663highland</a> · <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a></li>
+<li><span lang="zh-CN" class="zh">39 号车厢 · 2010</span><span lang="en" class="en">Car 39 interior · 2010</span> · <a href="https://commons.wikimedia.org/wiki/File:Hakodate30_39inside01.JPG" target="_blank" rel="noopener">221.20</a> · <span lang="zh-CN" class="zh">作者释入公有领域</span><span lang="en" class="en">Released into the public domain</span></li>
+<li><span lang="zh-CN" class="zh">39 号电车 · 2019</span><span lang="en" class="en">Car 39 exterior · 2019</span> · <a href="https://commons.wikimedia.org/wiki/File:Hakodate_city_car_39_in_Komaba-syako_mae.jpg" target="_blank" rel="noopener">Kuroc622</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a></li></ul>
         <p><span lang="zh-CN" class="zh">声景为浏览器实时合成。原创代码采用 MIT。项目原创插画、文字和视觉设计保留权利。可个人保存行程明信片和双人票。字体子集使用 SIL OFL 1.1。</span><span lang="en" class="en">Sound is synthesised in the browser. Original code is MIT-licensed. Original illustrations, writing and visual design are reserved. You may keep your postcard and paired tickets for personal use. Font subsets use SIL OFL 1.1.</span></p>
         <p><span lang="zh-CN" class="zh">网站由 GitHub Pages 托管，静态请求受其隐私政策约束。没有分析脚本、登录、表单或站内存储。</span><span lang="en" class="en">GitHub Pages serves the site under its own privacy policies. We use no analytics scripts, login, forms or browser storage.</span></p>
         <p><a href="https://github.com/VelVet8418/TouristSimBench-Atlas/blob/main/RIGHTS.md" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">授权与完整署名</span><span lang="en" class="en">Rights & full credits</span> <svg class="ic ic-link" aria-hidden="true"><use href="#i-link"></use></svg></a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener"><span lang="zh-CN" class="zh">托管隐私政策</span><span lang="en" class="en">Hosting privacy</span></a></p>

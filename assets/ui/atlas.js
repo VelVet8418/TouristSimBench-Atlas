@@ -946,6 +946,7 @@ function frameAt(i){
   if(i<0||i>=lengths.length||!film.open)return
   atEnd=false;filmFrame=i;elapsed=0
   const end=i===4
+  $('.ride-when-ready').hidden=!end
   const stop=i<2?story.first:story.last
   const key=stop+'-'+(i%2+1)
   const quay=end && stop==='harbor'
@@ -1263,7 +1264,11 @@ async function sound(){
   }catch{
     soundOn=false
     all('.sound').forEach(b=>{b.disabled=true})
-    note(tr('当前浏览器不支持声景。','Sound is unavailable in this browser.'))
+    const alertBox=$('#tram[open] .tram-warning')
+    if(alertBox){
+      alertBox.hidden=false
+      setTimeout(()=>{alertBox.hidden=true},4300)
+    }else note(tr('当前浏览器不支持声景。','Sound is unavailable in this browser.'))
   }
   all('.sound').forEach(b=>b.setAttribute('aria-pressed',String(soundOn)))
 }
@@ -1335,8 +1340,12 @@ function sky(){
   }
   box.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY-box.getBoundingClientRect().top})
   box.addEventListener('pointerleave',()=>{mx=-400})
-  if('ResizeObserver' in window)new ResizeObserver(fit).observe(box)
-  else window.addEventListener('resize',fit)
+  let sizing=0
+  function sizeSky(){
+    if(!sizing)sizing=requestAnimationFrame(()=>{sizing=0;fit()})
+  }
+  if('ResizeObserver' in window)new ResizeObserver(sizeSky).observe(box)
+  else window.addEventListener('resize',sizeSky)
   if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;resume()}).observe(box)
   reduce.addEventListener('change',resume)
   document.addEventListener('visibilitychange',resume)
@@ -1391,5 +1400,10 @@ addEventListener('resize',index)
 refreshLabels()
 sky()
 index()
+
+if(typeof boardLastTram==='function'){
+  boardLastTram({$,all,tr,action,reduce,voice,film,citation,
+    stops:()=>story.step===4?[story.first,story.last]:[]})
+}
 
 })()

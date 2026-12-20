@@ -1,7 +1,7 @@
 /* TouristSimBench • Code under MIT. Original plates and prose reserved. */
 @font-face{font-family:Atlas;src:url(../type/atlas-sans.woff) format('woff');font-weight:400 750;font-display:swap}
 @font-face{font-family:Journal;src:url(../type/atlas-roman.woff) format('woff');font-weight:400 700;font-display:swap}
-@font-face{font-family:Mincho;src:url(../type/atlas-mincho.woff) format('woff');font-weight:400 700;font-display:swap}
+@font-face{font-family:Mincho;src:url(../type/atlas-mincho.woff?v=5) format('woff');font-weight:400 700;font-display:swap}
 :root {
   --ink:#122f42; --muted:#506574; --dark:#0d253e; --sky:#081c36; --gold:#ffcf87; --chalk:#fff8e9;
   --paper:#f8f4e9; --paper2:#efe9da; --line:#cec7b8; --sea:#176768; --red:#99432d; --mint:#8ee3dc;

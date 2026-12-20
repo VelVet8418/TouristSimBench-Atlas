@@ -57,3 +57,36 @@ correct  = 12 − 2k
 brier    = 0.04 + 0.10k
 log_loss = −ln(0.8) + (k/6) ln(4)
 ```
+
+## The Last Tram / 末班电车
+
+[Board first / 先上车](https://velvet8418.github.io/TouristSimBench-Atlas/#last-tram) · [English](https://velvet8418.github.io/TouristSimBench-Atlas/?lang=en#last-tram)
+
+```sh
+python -B car39.py
+python -B -m unittest -v test_car39
+```
+
+<details>
+<summary>How the game works, including the ending / 展开查看玩法与结局（含剧透）</summary>
+
+In `demo.py` you move evenings. In `car39.py` you can see every evening destination and change only the morning tickets of riders 04–09. Three of them hold market tickets and three hold slope tickets. Tickets for the same stop count as interchangeable. The other six travellers keep their morning stops and the rule gets their evenings right. Three of these six went from market to summit and three from slope to harbour.
+
+在 `demo.py` 里，换的是傍晚去向。电车上的所有晚间去向都已给定，`car39.py` 只换 04 至 09 号的早票。三张朝市票和三张坡道票，同一站的票视作相同。其余六人均保留自己的早站，且都猜中傍晚，其中三人从朝市去山顶，三人从坡道去港边。
+
+The rule guesses summit after market and harbour after slope. Each cell counts assignments. Rows give correct evening guesses, columns give riders with the right morning stop. All counts include the six fixed riders.
+
+规则是朝市猜山顶，坡道猜港边。每个格子是分配方式数。行表示傍晚猜中了几人，列表示早站还对了几人，均含固定的六人。
+
+| Evening hits ↓ / Right mornings → | 6 | 8 | 10 | 12 |
+|---|---:|---:|---:|---:|
+| 6 | 0 | 1 | 0 | 0 |
+| 8 | 1 | 4 | 4 | 0 |
+| 10 | 0 | 4 | 4 | 1 |
+| 12 | 0 | 0 | 1 | 0 |
+
+The market tickets belong to 04, 05 and 06. The summit riders were 04, 05 and 07. Swap 06 and 07 and the score reaches 12 while two morning stops become wrong. Restoring the correct mornings gives 10 hits. Matching tickets after seeing outcomes cannot establish predictive accuracy. This fictional puzzle gives no estimate of how often real records are mislinked.
+
+朝市票属于 04、05、06，去山顶的是 04、05、07。对调 06 和 07，能猜中全部 12 人的傍晚，却会错配两人的早站。把票还给本人，傍晚猜中 10 人。看完结果再拼票，无法检验事前预测能力。虚构游戏也无法估计现实中记错归属的频率。
+
+</details>

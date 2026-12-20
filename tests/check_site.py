@@ -25,6 +25,9 @@ class Site(unittest.TestCase):
         cls.tags = Document().tags
         cls.js = (BASE / "assets/ui/atlas.js").read_text("utf-8")
         cls.css = (BASE / "assets/ui/atlas.css").read_text("utf-8")
+        cls.ride = (BASE / "assets/ui/tram.js").read_text("utf-8")
+        cls.js += "\n" + cls.ride
+        cls.css += "\n" + (BASE / "assets/ui/tram.css").read_text("utf-8")
         cls.rights = (BASE / "RIGHTS.md").read_text("utf-8")
 
     def assert_local(self, value, relative_to=BASE):
@@ -41,7 +44,7 @@ class Site(unittest.TestCase):
         for tag, a in self.tags:
             if a.get("href", "").startswith("#"):
                 self.assertIn(a["href"][1:], ids)
-            for field in ("for", "aria-controls", "aria-labelledby"):
+            for field in ("for", "aria-controls", "aria-labelledby", "aria-describedby"):
                 for key in a.get(field, "").split():
                     self.assertIn(key, ids)
             if tag == "a" and a.get("target") == "_blank":
@@ -68,7 +71,7 @@ class Site(unittest.TestCase):
 
     def test_credits_and_images(self):
         photos = sorted((BASE / "assets/photos").glob("*.webp"))
-        self.assertEqual(len(photos), 8)
+        self.assertEqual(len(photos), 10)
         for p in photos:
             self.assertIn(p.stem, self.js)
             self.assertIn(p.name, self.rights)
@@ -114,6 +117,44 @@ class Site(unittest.TestCase):
         draw = self.js.split("function proofTickets(")[1].split("function illuminateTickets(")[0]
         for forbidden in ("bank[", "photos/", "inscription", "postcard.", "clipboard"):
             self.assertNotIn(forbidden, draw)
+
+    def test_carriage(self):
+        scripts = [a["src"] for tag, a in self.tags if tag == "script" and "src" in a]
+        self.assertIn("assets/ui/tram.js?v=5", scripts)
+        self.assertLess(scripts.index("assets/ui/tram.js?v=5"), scripts.index("assets/ui/atlas.js?v=5"))
+        self.assertIn("assets/ui/tram.css?v=5", [a.get("href") for tag, a in self.tags if tag == "link"])
+        tram, = [a for tag, a in self.tags if tag == "dialog" and a.get("id") == "tram"]
+        self.assertEqual(tram["aria-labelledby"], "tram-label")
+        self.assertEqual([a["data-scene"] for _, a in self.tags if "data-scene" in a],
+                         ["board", "seats", "pane", "album"])
+        self.assertEqual(sum(a.get("data-action") == "tram" for _, a in self.tags), 2)
+        self.assertIn("location.hash==='#last-tram'", self.ride)
+        for lang in ("", "?lang=en"):
+            self.assertIn("TouristSimBench-Atlas/" + lang + "#last-tram", (BASE / "README.md").read_text("utf-8"))
+        for art in ("redcar", "riders", "from-tram"):
+            self.assert_local(f"assets/art/{art}.webp")
+            self.assertIn(art + ".webp", self.css)
+        for ref in ("https://commons.wikimedia.org/wiki/File:Hakodate30_39inside01.JPG",
+                    "https://commons.wikimedia.org/wiki/File:Hakodate_city_car_39_in_Komaba-syako_mae.jpg",
+                    "https://creativecommons.org/publicdomain/zero/1.0/"):
+            self.assertIn(ref, self.ride)
+            self.assertIn(ref, self.rights)
+            self.assertIn(ref, [a.get("href") for tag, a in self.tags if tag == "a"])
+        for item in ("221.20", "Kuroc622", "2010.09.27", "2019.06.15"):
+            self.assertIn(item, self.ride)
+            self.assertIn(item.replace(".", "-") if item.count(".") == 2 else item, self.rights)
+        for b in [a for tag, a in self.tags if a.get("data-action") == "audio"]:
+            self.assertEqual(b["aria-pressed"], "false")
+        for feature in ("indexedDB", "navigator.clipboard", "toDataURL", "toBlob", "URLSearchParams",
+                        "window.open", "location.assign", "EventSource", "RTCPeerConnection"):
+            self.assertNotIn(feature, self.ride)
+        self.assertIn("erase();clearGrip();cancelSwap()", self.ride)
+
+    def test_seats_match_example(self):
+        for name, values in (("evening", [1, 1, 0, 1, 0, 0]), ("morning", [1, 1, 1, 0, 0, 0])):
+            match = re.search(r"const " + name + r"\s*=\s*\[([01, ]+)\]", self.ride)
+            self.assertIsNotNone(match)
+            self.assertEqual(list(map(int, match.group(1).split(","))), values)
 
     def test_fictional_destinations(self):
         places = [a["data-place"] for _, a in self.tags if "data-place" in a]

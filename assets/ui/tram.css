@@ -1,0 +1,685 @@
+/* A night ride. The arrival illustration is also the entrance on the main page. */
+.night-stop{
+  isolation:isolate;position:relative;display:block;overflow:hidden;text-align:left;
+  width:100%;min-height:clamp(276px,31vw,435px);margin:clamp(36px,5vw,80px) 0 0;
+  background:#0b223b;color:var(--chalk);border-block:1px solid #ffe1a845
+}
+.redcar,.night-stop:before{
+  position:absolute;inset:0;z-index:-2;content:"";background:url(../art/redcar.webp) no-repeat 50% 55%/cover
+}
+.night-stop:before{background-position:100% 55%;transition:transform 1.25s var(--ease)}
+.night-stop:after,.redcar:after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#04152cee 0%,#05142bd4 15%,#0417346e 30%,#05182e00 49%),
+    linear-gradient(0deg,#06183183,transparent 35%,transparent 78%,#05162f66)
+}
+.night-stop:hover:before{transform:scale(1.037)}
+.ride-cover{padding:2.7em clamp(20px,4.4vw,70px);display:grid;justify-items:start}
+.ride-kicker,.ride-join,.car-text,.rail-brand,.car-top,.rail-tools,.night-actions,.view-rules,.car-footer,.evening,.conductor .ride-kicker,.window-tools,.capture-label,.hand{
+  display:flex;align-items:center
+}
+.ride-kicker{gap:11px;font:570 clamp(13px,1vw,17px)/1.5 var(--sans);letter-spacing:.13em;color:var(--gold)}
+.ride-kicker:lang(en){letter-spacing:.075em}
+.ride-kicker .ic{font-size:1.2em}
+.ride-name{font:500 clamp(40px,4.3vw,69px)/1.2 var(--book);margin:14px 0 12px}
+.ride-name:lang(en){font-size:clamp(35px,3.9vw,62px);letter-spacing:-.027em}
+.ride-offer{font-size:clamp(14px,1.27vw,19px);line-height:1.65}
+.ride-join{margin-top:1.7em;line-height:1.42;gap:15px;color:var(--gold);font-weight:600;border-bottom:1px solid currentColor;padding-block:5px}
+.ride-join .ic{transition:transform .4s}
+.night-stop:hover .ic-right{transform:translateX(4px)}
+.transport:has(.ride-when-ready:not([hidden])) .film-help{display:none}
+#film .ride-when-ready{width:max-content;height:44px;display:flex;gap:9px;align-items:center;justify-self:end;font-size:16px;color:var(--gold)}
+#film .ride-when-ready:hover{text-decoration:underline;text-underline-offset:6px}
+@media(max-aspect-ratio:1/1),(max-width:680px){
+  .transport:has(.ride-when-ready:not([hidden])) .tape{display:none}
+  #film .ride-when-ready{grid-column:1;grid-row:1;justify-self:start;gap:5px;font-size:14px}
+  .transport:has(.ride-when-ready:not([hidden]))>div{grid-column:2;grid-row:1}
+}
+@media(max-width:740px){
+  .night-stop{min-height:0;aspect-ratio:1.18;display:flex;align-items:flex-end}
+  .night-stop:before{background-position:55% 48%}
+  .night-stop:after{background:linear-gradient(0deg,#030f24 0%,#04142be3 24%,#02132902 65%)}
+  .ride-cover{padding:1.25em 1.4em;width:100%}
+  .ride-name{font-size:36px;margin:6px 0}
+  .ride-kicker{font-size:12px}
+  .ride-join{margin-top:12px;font-size:14px}
+}
+@media(max-width:535px){
+  .night-stop{aspect-ratio:auto;min-height:calc(63vw + 137px)}
+  .night-stop:before{background-position:51% 0%;background-size:auto calc(100% - 94px)}
+  .ride-cover{padding:14px 18px 21px}
+  .ride-name:lang(en){font-size:32px}
+  .night-stop:after{background:linear-gradient(0deg,#05142b 25%,#06152bf2 29%,#08163400 65%)}
+}
+
+/* Shared stage and player controls */
+#tram{
+  --sea-dark:#07192d;--cream:#fff4dd;--edge:#f4bd7a;--celadon:#92ebd6;
+  --rail-pad:clamp(16px,4vw,77px);--head:max(72px,9.2vh);--rail-h:100vh;
+  --head-top:max(8px,env(safe-area-inset-top));
+  margin:0;inset:0;position:fixed;height:var(--rail-h);max-height:none;max-width:100%;width:100vw;
+  overflow:auto;overscroll-behavior:contain;text-align:left;color:var(--cream);isolation:isolate;
+  background:#071a2f;scrollbar-color:#c39e66 #062039;
+}
+@supports(height:100dvh){#tram{--rail-h:100dvh}}
+#tram:focus{outline:none}
+#tram :focus-visible{outline:3px solid #fff1a9;outline-offset:4px}
+#tram .carriage{min-height:100%;width:100%;isolation:isolate;position:relative}
+#tram section{min-height:calc(var(--rail-h) - var(--head) - var(--head-top));display:flex;align-items:center}
+#tram .primary{margin-top:0;gap:20px;min-height:49px;line-height:1.35;font-size:16px;text-align:left;padding:12px 24px}
+.car-top{height:calc(var(--head) + var(--head-top));padding:var(--head-top) max(var(--rail-pad),env(safe-area-inset-right)) 0 max(var(--rail-pad),env(safe-area-inset-left));justify-content:space-between;position:relative;z-index:5}
+.rail-brand{gap:15px;color:var(--cream);white-space:nowrap;letter-spacing:.05em;font-size:17px;font-weight:600}
+.rail-brand:lang(en){letter-spacing:.012em}
+.rail-brand>span:first-child{
+  display:grid;place-items:center;aspect-ratio:1;width:44px;line-height:1;border-radius:50%;letter-spacing:0;
+  font:500 22px/1 var(--book);color:#ffe9b4;background:#82212a;border:1px solid #e3b675;
+  box-shadow:0 0 0 3px #55182b,0 0 0 4px #d19155,inset 0 0 12px #381128a6
+}
+.rail-tools{gap:clamp(9px,1.55vw,31px)}
+#tram .rail-tools button{min-width:44px;min-height:46px;justify-content:center;line-height:1.3}
+#rail-motion,#get-off{display:grid;place-items:center;font-size:21px}
+#rail-motion[aria-pressed=false] .ic-play,#rail-motion[aria-pressed=true] .ic-pause{display:none}
+#tram .rail-tools .sound{font-size:14px}
+#tram .rail-tools :hover{color:var(--gold)}
+#tram button{touch-action:manipulation}
+#tram .car-text{min-height:44px;font-weight:560;gap:9px;line-height:1.35;text-align:left}
+.car-text:hover,.car-text:focus-visible{color:var(--gold);text-decoration:underline;text-underline-offset:5px}
+#tram .rail-tools .wave i{animation-play-state:running}
+#tram.still *,#tram.still *:before,#tram.still *:after{animation-play-state:paused!important}
+@media(max-width:760px){
+  #tram{--head:61px}
+  #tram .rail-tools .sound>span:not(.wave){display:none}
+  .rail-tools{gap:2px}
+  #tram .wave{width:33px;height:33px}
+  .rail-brand{gap:10px;font-size:14px}
+  .rail-brand>span:first-child{width:32px;font-size:17px}
+  .rail-tools .language{font-size:14px}
+  .rail-tools .language .ic{display:none}
+}
+@media(max-width:410px){
+  #tram{--rail-pad:13px;--head:55px}
+  #tram .rail-tools button{min-width:40px}
+  .rail-brand{font-size:13px}
+  #tram .primary{font-size:15px}
+}
+@media(max-width:352px){#tram-label{position:absolute;clip-path:inset(50%)}}
+@media(max-height:535px) and (orientation:landscape){
+  #tram{--head:49px;--head-top:max(env(safe-area-inset-top),4px)}
+  .rail-brand>span:first-child{width:30px;font-size:16px}
+}
+
+.tram-warning{
+  position:fixed;z-index:15;bottom:max(28px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  padding:12px 20px;width:max-content;max-width:92vw;border:1px solid #f4bd7a91;border-radius:16px;
+  pointer-events:none;color:var(--cream);font:550 15px/1.55 var(--sans);background:#0a223a;
+  box-shadow:0 5px 25px #10203363
+}
+#tram .rail-tools .sound:disabled>span:not(.wave){display:none}
+
+/* The harbour, just before boarding. */
+#tram[data-act=board] .carriage{background:#081833;overflow:hidden}
+#tram .arrival-platform{padding:1.5em max(6vw,env(safe-area-inset-left)) max(5.3em,var(--safe));justify-content:flex-start;min-height:calc(var(--rail-h) - var(--head) - var(--head-top))}
+.redcar{background-position:54% 52%;animation:tram-ready 1.35s var(--ease)}
+@keyframes tram-ready{from{opacity:.18;transform:scale(1.05)}}
+.redcar:after{
+  background:linear-gradient(90deg,#030f25bf 0,#041535a8 19%,transparent 44%),
+    linear-gradient(0deg,#00102a69,transparent 30%,transparent 76%,#000e29c4)
+}
+.redcar:before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 14% 20% at 64% 62%,#ffb65341,transparent),radial-gradient(ellipse 10% 14% at 31% 75%,#53fff835,transparent);
+  mix-blend-mode:screen;animation:flicker39 4.5s ease infinite alternate
+}
+@keyframes flicker39{from{opacity:.22}to{opacity:1}}
+.tram-opening{position:relative;width:36.7%;max-width:669px;text-shadow:0 2px 33px #02102b}
+.tram-opening h2{font:550 clamp(45px,6.61vw,136px)/1.21 var(--book);margin:.23em 0 .22em;letter-spacing:.04em;white-space:nowrap}
+.tram-opening h2:lang(en){font-size:clamp(39px,5.8vw,116px);line-height:1.07;letter-spacing:-.03em}
+#next-to-me{font-size:clamp(16px,1.36vw,29px);letter-spacing:.035em;line-height:1.82;text-shadow:0 1px 11px #021327,0 1px 3px #021327;max-width:18em;text-wrap:pretty}
+#next-to-me:lang(en){letter-spacing:.008em;line-height:1.56}
+.night-actions{gap:12px clamp(20px,1.63vw,36px);margin-top:clamp(20px,3.4vh,46px);align-items:flex-start;flex-wrap:wrap}
+#tram .night-actions .car-text{font-size:clamp(14px,1vw,18px);text-shadow:0 1px 9px #001024}
+#tram .night-actions .primary{min-height:clamp(51px,4.34vw,79px);padding-inline:1.7em;gap:1.5em;font-size:clamp(16px,1.25vw,23px)}
+.night-actions .car-text{border-bottom:1px solid #ffffff5e}
+@media(max-width:1480px){
+  .night-actions{flex-direction:column;align-items:flex-start;gap:11px}
+}
+@media(max-aspect-ratio:5/4),(max-width:745px) and (orientation:portrait){
+  #tram .arrival-platform{align-items:start;justify-content:center;padding:clamp(12px,4vh,61px) 18px max(49vw,41vh,var(--safe))}
+  .redcar{background-size:max(120%,117vh) auto;background-position:51% 100%;animation:none}
+  .redcar:after{background:linear-gradient(0deg,#02112759,transparent 19%,transparent 45%,#081833 76%)}
+  .tram-opening{width:100%;max-width:85vw;text-align:center}
+  .tram-opening h2{font-size:clamp(54px,9vw,100px);margin:.14em 0 .19em}
+  .tram-opening h2:lang(en){font-size:clamp(40px,8.3vw,88px)}
+  #next-to-me{max-width:26em;margin:0 auto;text-wrap:balance;font-size:clamp(15px,2.4vw,21px);line-height:1.57}
+  .tram-opening .ride-kicker{justify-content:center}
+  .night-actions{margin-top:19px;gap:5px 22px;flex-direction:row;justify-content:center;align-items:center}
+}
+@media(max-aspect-ratio:4/5){
+  #tram .arrival-platform{padding-top:clamp(14px,6vh,73px);padding-bottom:max(84vw,38vh,var(--safe))}
+  .redcar{background-size:179% auto;background-position:49% 100%}
+  .redcar:after{background:linear-gradient(180deg,#081833 0%,#081833 calc(100% - 112vw),#08183390 calc(100% - 93vw),transparent calc(100% - 69vw),transparent 90%,#06142b66)}
+  .redcar:before{display:none}
+  .tram-opening h2{font-size:clamp(54px,12.7vw,90px)}
+  .tram-opening h2:lang(en){font-size:clamp(40px,10.7vw,80px)}
+  .night-actions{flex-direction:column;gap:4px}
+  #tram .night-actions .primary{min-height:48px}
+}
+@media(max-width:435px){
+  .night-actions{margin-top:15px}
+  .tram-opening{max-width:92vw}
+  #next-to-me{max-width:21em}
+}
+@media(max-height:692px) and (max-aspect-ratio:4/5){
+  #tram .arrival-platform{padding-top:12px;padding-bottom:71vw}
+  #tram .night-actions .primary{min-height:46px}
+  .tram-opening h2{font-size:46px}
+  .tram-opening h2:lang(en){font-size:39px}
+  .redcar:after{background:linear-gradient(180deg,#081833 0%,#081833 calc(100% - 110vw),#08183395 calc(100% - 78vw),transparent calc(100% - 57vw))}
+}
+@media(max-height:554px) and (min-aspect-ratio:5/4){
+  #tram .arrival-platform{padding-top:12px;padding-bottom:23px}
+  .tram-opening h2{font-size:8vw}
+  .tram-opening h2:lang(en){font-size:6vw}
+  .tram-opening{width:40%}
+  #next-to-me{font-size:14px}
+  .night-actions{margin-top:12px;gap:4px 11px;align-items:flex-start}
+  #tram .night-actions .primary{min-height:42px;font-size:14px;padding:9px 17px}
+}
+
+#tram [tabindex="-1"]:focus{outline:none}
+#tram[data-act=board] #tram-label{display:none}
+#tram[data-act=board] .rail-brand:after{content:"TouristSimBench";letter-spacing:-.032em;font-weight:620}
+#next-to-me{text-wrap:balance}
+@media(max-width:369px){#tram[data-act=board] .rail-brand:after{display:none}}
+@media(max-aspect-ratio:5/4) and (min-aspect-ratio:61/100){
+  #tram .arrival-platform{padding-bottom:38vh;padding-top:2.5vh}
+  .redcar{background-size:auto min(108%,95vh);background-position:50% bottom}
+  .redcar:after{background:linear-gradient(180deg,#081833 15%,#081833d9 26%,#08183320 49%,transparent 58%)}
+  .night-actions{flex-direction:row;gap:17px}
+}
+@media(max-aspect-ratio:5/4){
+  .redcar:before{display:block;position:absolute;inset:0;background:radial-gradient(ellipse at 57% 16%,#2b67a95e,transparent 43%),radial-gradient(#fffdea88 .55px,transparent 1px) 42px 32px/83px 91px,radial-gradient(#9de9ff78 .73px,transparent 1px) 5px 10px/133px 153px;mask-image:linear-gradient(#000 2%,#0001 61%,transparent 82%);opacity:.52}
+}
+
+/* Seated opposite us. Two sections of the same bench stack on small screens. */
+#tram[data-act=seats] .carriage,#tram[data-act=pane] .carriage{
+  background:
+    radial-gradient(ellipse 56% 48% at 50% 50%,#1964747d,transparent),
+    linear-gradient(140deg,#061527,#0e2d3c 45%,#081d34);
+}
+.car-content{
+  --gut:clamp(19px,2vw,39px);--ridge:#a57953;
+  width:min(92vw,1490px,calc(137vh + 200px));margin-inline:auto;
+  padding:clamp(8px,2.1vh,40px) 0 var(--safe)
+}
+.car-intro,.correct-board,.view-rules,.rail-note,.car-footer,#cabin-tools{display:flex;align-items:center}
+.car-intro{justify-content:space-between;gap:34px}
+.conductor{padding-right:18px}
+.car-intro h2,.window-scene h2,.tram-archive h2{
+  font-size:clamp(32px,min(3.3vw,6.1vh),57px);line-height:1.3;letter-spacing:.03em;margin:.25em 0
+}
+:is(.car-intro,.window-scene,.tram-archive) h2:lang(en){letter-spacing:-.027em;line-height:1.15}
+#task-clue,#glass-prompt,#car-outro{font-size:clamp(15px,1.18vw,20px);line-height:1.62;letter-spacing:.012em;text-wrap:pretty;color:#e2e8e2}
+.correct-board{
+  display:grid;justify-items:center;flex-shrink:0;position:relative;font-variant-numeric:tabular-nums;
+  padding:12px clamp(22px,2.5vw,50px);border-radius:5px;
+  color:var(--cream);background:linear-gradient(125deg,#233038,#14232b 51%,#0a1521);
+  border:2px solid #c08954;outline:1px solid #d1a767a8;outline-offset:-6px;
+  box-shadow:0 4px 1px #261622,0 9px 13px #030f2159,inset 0 0 10px #070d17
+}
+.correct-board b{font:480 clamp(42px,min(4.3vw,7.3vh),78px)/.99 var(--book);color:#ffcf83}
+.correct-board>div{font-size:clamp(16px,1.5vw,26px);line-height:1}
+.correct-board p{font-size:14px;letter-spacing:.135em;margin-top:5px;white-space:nowrap}
+.correct-board p:lang(en){letter-spacing:.04em}
+.correct-board:before,.correct-board:after{
+  content:"";width:5px;height:5px;background:radial-gradient(circle at 30% 30%,#fada96,#946437);
+  position:absolute;top:calc(50% - 3px);left:11px;border-radius:50%
+}
+.correct-board:after{left:auto;right:11px}
+.view-rules{
+  font:500 clamp(13px,1.08vw,19px)/1.35 var(--sans);letter-spacing:.035em;gap:1.7em;
+  margin:clamp(13px,2.35vh,37px) 0 1.15em
+}
+.view-rules>span{color:#bfd4da}
+.view-rules b{font-weight:630;display:inline-flex;align-items:center;gap:9px;color:#ffce86}
+.view-rules b:nth-of-type(2){color:#99e4dd}
+.view-rules .ic{width:1.11em}
+#cabins{
+  --frame:clamp(10px,1.36vw,24px);--room:clamp(140px,min(16.6vw,31vh),284px);--paper-h:clamp(62px,min(6.24vw,10.1vh),106px);
+  display:grid;grid-template-columns:1fr 1fr;position:relative;
+  border-radius:10px 10px 4px 4px;
+  background:repeating-linear-gradient(176deg,#813e2917 0,#dea16d17 3px,#50182317 6px,#170e1c17 7px),
+    linear-gradient(90deg,#4b2624,#805234 3%,#542722 26%,#85472b 52%,#51291e 77%,#915937 100%);
+  padding:var(--frame);gap:var(--frame);border:1px solid var(--ridge);
+  box-shadow:0 3px 1px #210418,0 7px 22px #04050d55,inset 0 3px 0 #cc803f,inset 0 -4px 0 #251623;
+}
+.bench{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;position:relative;
+  isolation:isolate;border-radius:4px;padding:0 5px;gap:clamp(7px,.9vw,15px);
+  background:linear-gradient(90deg,#29111b,#4e2021 60%,#260e1e);
+  box-shadow:0 -2px 1px #220f13,0 2px 0 #cb8546
+}
+.outside{
+  position:absolute;border-radius:5px;inset:0 0 auto;height:var(--room);
+  background:#123854;overflow:hidden;z-index:-2;isolation:isolate
+}
+.moving-sea,.passing{position:absolute;inset:0;pointer-events:none}
+.moving-sea{width:130%;background:url(../art/from-tram.webp) center 63%/cover no-repeat;animation:bay39 48s ease-in-out infinite alternate}
+.bench:first-child .moving-sea{background-position:0 73%}
+.bench:last-child .moving-sea{background-position:100% 72%;animation-delay:-15s}
+@keyframes bay39{to{transform:translateX(-22%)}}
+.passing{
+  left:-19%;right:auto;top:-7%;bottom:-7%;width:14%;
+  background:linear-gradient(87deg,transparent 39%,#162b3e 41%,#101826 57%,#b38057 59%,transparent 61%),
+    radial-gradient(ellipse 49% 17% at 64% 25%,#ffeed3 2%,#fdad4e83 17%,transparent);
+  animation:lamp39 10.5s linear infinite
+}
+.bench:last-child .passing{animation-delay:-1.34s}
+@keyframes lamp39{0%,56%{transform:translateX(0)}100%{transform:translateX(891%)}}
+.outside:after{
+  content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(0deg,#3f1024 0,#853336 21%,#a66338 21.5%,#ffc87b 22%,transparent 22.5%),
+    linear-gradient(95deg,transparent 35%,#eee59d14 35.2%,#ffdef126 42%,transparent 42.1%),
+    repeating-linear-gradient(90deg,transparent 0,transparent 31.7%,#170f1a 31.8%,#9c5537 32.6%,#e7ae6b 33%,#46211f 33.3%);
+  box-shadow:inset 0 5px 29px #091021ba,inset 0 0 0 3px #612e23
+}
+.handles{position:absolute;z-index:1;inset:0 0 auto;pointer-events:none;height:calc(var(--room)*.27)}
+.handles i{
+  position:absolute;top:-11%;height:61%;width:clamp(5px,.48vw,9px);
+  background:linear-gradient(90deg,#8e4736,#ffcb7c,#992f23);transform-origin:top;
+  animation:swing39 3.9s ease-in-out infinite alternate
+}
+.handles i:after{content:"";position:absolute;top:75%;left:50%;width:clamp(15px,1.6vw,26px);aspect-ratio:1;transform:translateX(-50%);border:3px solid #e9b669;border-radius:50%;box-shadow:1px 2px 0 #6c311f}
+.handles i:nth-child(1){left:2.1%}
+.handles i:nth-child(2){left:33%;animation-delay:-1s}
+.handles i:nth-child(3){left:65.7%;animation-delay:-1.3s}
+@keyframes swing39{0%{transform:rotate(7deg)}60%{transform:rotate(-2deg)}100%{transform:rotate(-6deg)}}
+
+#tram .rider{
+  display:flex;flex-direction:column;align-items:center;position:relative;
+  padding-bottom:6px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+}
+#tram .rider:disabled{opacity:1;cursor:default}
+#tram .rider:focus-visible{outline-offset:1px}
+.face{
+  display:block;width:100%;height:calc(var(--room) - 24px);max-width:calc((var(--room) - 24px)*.82);
+  background:no-repeat url(../art/riders.webp);background-size:600% auto;
+  will-change:auto;transition:filter .2s
+}
+.seat-id{
+  position:absolute;font:630 13px/1.2 var(--sans);color:#ffe9ac;
+  right:6%;top:18%;padding:4px 5px 3px;background:#421721;border:1px solid #d5985f;border-radius:3px;letter-spacing:.03em;
+  box-shadow:0 1px 0 #1f0916
+}
+.evening{position:relative;width:100%;min-height:32px;justify-content:center;gap:7px;
+  letter-spacing:.05em;color:#fff2ce;margin-top:-5px;
+  background:#461725;border-block:1px solid #bf8654;font-size:clamp(14px,1.11vw,20px)
+}
+.evening b{font-weight:540;line-height:1.36}
+.evening .ic{color:#ffcf7d}
+.stub{
+  --slip:#ffe4aa;--stamp:#873d29;--edge:#bf884a;
+  position:relative;display:grid;grid-template-columns:70% 30%;justify-items:center;align-items:center;
+  color:#1f2f36;width:92%;height:var(--paper-h);line-height:1.12;margin-top:9px;
+  border-radius:4px;background:
+    linear-gradient(103deg,#fff8d037,transparent 32%,#ffffff27 58%,transparent 61%),
+    radial-gradient(ellipse at bottom,#ffd29930,transparent),var(--slip);
+  box-shadow:0 2px 0 var(--edge),0 6px 7px #1f0b14ab;
+  font-size:clamp(17px,min(1.53vw,2.9vh),28px);letter-spacing:.055em;
+  font-family:var(--book);transition:box-shadow .2s,translate .22s;
+  -webkit-user-select:none;user-select:none;cursor:grab;isolation:isolate;
+}
+[data-ticket=slope] .stub,.stub[data-ticket=slope]{--slip:#aee4d9;--edge:#418d88;--stamp:#0a564e}
+.stub:lang(en){font-size:clamp(16px,min(1.51vw,2.9vh),27px);letter-spacing:-.015em}
+.stub b{font-weight:530}
+.stub:before,.stub:after{content:"";width:10px;aspect-ratio:1;position:absolute;background:#331222;top:calc(50% - 5px);border-radius:50%;left:-5px}
+.stub:after{left:auto;right:-5px}
+.stub-stripe{position:absolute;inset:5px 8px;pointer-events:none;
+  border-block:1px solid var(--edge)}
+.stub-stripe:after{position:absolute;content:"";right:28%;border-right:1px dashed var(--edge);top:-5px;bottom:-5px}
+.rail-check{display:grid;color:var(--stamp);place-items:center;text-align:center;
+  font:650 clamp(13px,1.3vw,23px)/1 var(--sans);
+  border:1px solid currentColor;aspect-ratio:1;width:1.3em;border-radius:50%;transform:rotate(-9deg)
+}
+#tram .rider .stub{touch-action:none}
+#tram .rider:disabled .stub{cursor:inherit}
+#tram .rider[data-match=no] .rail-check{color:#871832}
+#tram .rider[data-match=yes] .rail-check{color:#185046}
+#tram .rider[data-match=yes] .stub{box-shadow:0 0 16px #ffd5705e,0 2px 2px var(--edge)}
+#tram .rider.held .stub{opacity:.4}
+#tram .rider.target .stub,#tram .rider[aria-pressed=true] .stub{
+  translate:0 -8px;outline:3px solid #fff4bf;outline-offset:3px;
+  box-shadow:0 3px 24px #ffb94cd1
+}
+#tram .rail-ghost{position:fixed;z-index:20;pointer-events:none;margin:0;opacity:.97;box-shadow:0 15px 24px #0607196a}
+@media(hover:hover){
+  #tram .rider:not(:disabled):not([aria-pressed=true]):hover .stub{translate:0 -4px;box-shadow:0 5px 15px #edbe507d}
+  #tram .rider:not(:disabled):hover .face{filter:brightness(1.12)}
+}
+#tram #cabins:is([data-round=listen],[data-round=true]) .rider:not([data-rider="2"],[data-rider="3"]){filter:saturate(.58) brightness(.79)}
+#tram #cabins:is([data-round=listen],[data-round=true]) :is([data-rider="2"],[data-rider="3"]) .stub{outline:2px solid #ffe09b;outline-offset:3px}
+#tram #cabins:is([data-round=listen],[data-round=true]) :is([data-rider="2"],[data-rider="3"]) .seat-id{background:#ffc77b;color:#2c1922}
+#cabin-tools{justify-content:space-between;gap:25px;margin-top:clamp(14px,2.25vh,31px)}
+.hand{gap:clamp(19px,2.4vw,44px);white-space:nowrap}
+#car-prompt{font-size:clamp(15px,1.14vw,19px);color:#ffedc8;text-wrap:pretty;line-height:1.63}
+#tram .hand .car-text{font-size:15px}
+#rail-tip{color:var(--gold)}
+.car-footer{justify-content:space-between;gap:20px;padding-top:7px;border-top:1px solid #e9e6d438;margin-top:13px;color:#cad8df}
+.car-footer .car-text{font-size:14px;white-space:nowrap}
+.car-footer small{font-size:13px;line-height:1.53}
+#two-stories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(15px,4vw,75px);margin-top:21px}
+#two-stories p{display:flex;gap:14px;align-items:baseline;font:500 clamp(17px,1.5vw,26px)/1.57 var(--book);text-wrap:pretty}
+#two-stories p:lang(en){line-height:1.37}
+#two-stories b{color:var(--gold);flex:none}
+@media(max-width:1070px){
+  .car-content{width:94vw}
+  .seat-id{font-size:11px;right:6%;top:6px;padding:3px 4px}
+  #cabins{--frame:10px}
+  .hand{gap:14px}
+  #cabin-tools{gap:14px}
+  .stub{letter-spacing:0}
+  .stub:lang(en){font-size:16px;}
+  .rail-check{font-size:14px}
+  .stub-stripe:after{right:26%}
+  .bench{gap:6px}
+  .evening{font-size:13px;gap:6px}
+}
+@media(max-width:850px){
+  .stub{width:97%;font-size:16px}
+  .stub:lang(en){font-size:15px}
+  .stub-stripe:after{display:none}
+  .car-intro{gap:12px}
+  #cabins{--frame:9px;--paper-h:53px}
+  .bench{gap:4px;padding-inline:3px}
+  .car-content{padding-bottom:14px}
+  .correct-board p{letter-spacing:0}
+  #cabin-tools{gap:14px}
+  #tram .hand .car-text{font-size:14px}
+  #two-stories p{font-size:16px}
+}
+@media(max-height:820px) and (min-width:721px){
+  .car-content{padding-top:6px;padding-bottom:9px}
+  .view-rules{margin:12px 0}
+  .car-footer{margin-top:6px;padding-top:4px}
+  #cabin-tools{margin-top:14px}
+  #two-stories{margin-top:14px}
+  .car-intro h2{font-size:clamp(28px,3.1vw,40px);margin:.2em 0}
+  .car-intro .ride-kicker{font-size:12px}
+}
+
+@media(max-width:720px) and (min-height:545px),(max-width:615px){
+  #tram .seated{align-items:center}
+  .car-content{padding-top:3px;width:min(94vw,537px)}
+  .conductor{padding-right:0;width:100%}
+  .car-intro{align-items:start;gap:6px;position:relative}
+  .car-intro .ride-kicker{font-size:12px;margin-right:95px}
+  .car-intro .ride-kicker{margin-top:1px}.car-intro h2{font-size:clamp(21px,5.6vw,32px);margin:.26em 89px 0 0;min-height:46px}
+  .car-intro h2:lang(en){min-height:54px;font-size:clamp(22px,6vw,32px)}
+  .correct-board{padding:9px 9px 8px;align-self:flex-start;min-width:74px;position:absolute;right:0;top:0}
+  .correct-board b{font-size:26px;line-height:1}
+  .correct-board p{font-size:11px;line-height:1.25;margin-top:4px;max-width:60px;white-space:normal}
+  .correct-board>div{font-size:13px}
+  .correct-board:before,.correct-board:after{display:none}
+  #task-clue{font-size:14px;line-height:1.47;margin-top:5px}
+  .view-rules{justify-content:center;gap:1.52em;margin:11px 0}
+  .view-rules>span{display:none}
+  #cabins{grid-template-columns:1fr;--frame:8px;--room:clamp(107px,min(32vw,16.55vh),175px);--paper-h:48px}
+  .bench{gap:5px}
+  .rider .face{height:calc(var(--room) - 20px);max-width:calc((var(--room) - 20px)*.82)}
+  .evening{margin-top:-2px;min-height:24px;line-height:1.05}
+  .stub{margin-top:6px;width:95%;font-size:16px}
+  .stub:lang(en){font-size:16px}
+  .rail-check{font-size:13px}
+  .seat-id{font-size:11.5px;right:7%;top:4px}
+  .handles i:after{border-width:2px;width:12px}
+  #two-stories{gap:9px;grid-template-columns:1fr;margin:13px 3px 0}
+  #two-stories p{font-size:16px;gap:7px;line-height:1.49}
+  #cabin-tools{flex-direction:column;margin:11px auto 0;gap:7px}
+  .rail-note{padding-inline:3px;text-align:center}
+  #car-prompt{font-size:14px;line-height:1.47}
+  .hand{width:100%;justify-content:space-between;gap:12px;padding-inline:5px}
+  #rail-continue{margin-left:auto}
+  #tram #rail-continue.primary{font-size:15px;padding:11px 19px;min-height:44px}
+  .car-footer{margin-top:6px;padding-top:3px;gap:14px}
+  .car-footer small{font-size:12px}
+  .car-footer .car-text{font-size:13px;gap:6px}
+  #tram .rider.target .stub,#tram .rider[aria-pressed=true] .stub{translate:0 -4px;outline-offset:1px}
+}
+@media(max-width:385px){
+  .car-intro h2{margin-right:84px}
+  .correct-board{min-width:69px;padding-inline:10px}
+  .correct-board b{font-size:24px}
+  .correct-board p:lang(en){max-width:55px;white-space:normal}
+  #task-clue{margin-top:12px}
+  .stub{font-size:15px}
+  .stub:lang(en){font-size:14px}
+  .view-rules{margin:9px 0}
+}
+
+/* A brass latch, a little salt on the window, and two hands on the glass. */
+.window-scene,.tram-archive{justify-content:center;text-align:center}
+.pane-content,.archive-content{
+  width:min(88vw,1280px,calc(120vh + 160px));padding:12px 0 max(18px,var(--safe))
+}
+.pane-content .ride-kicker,.archive-content .ride-kicker{justify-content:center}
+.window-frame{
+  position:relative;width:100%;margin:clamp(18px,3.1vh,36px) auto;
+  padding:clamp(11px,1.5vw,23px);border-radius:24px;
+  background:repeating-linear-gradient(177deg,#dc783107,#fbcca418 1px,#2f130b14 5px,#ffe8bf0b 6px),
+    linear-gradient(100deg,#472227,#96532d 21%,#5a2b28 47%,#7c4629 77%,#512623);
+  border:2px solid #bb9060;
+  box-shadow:0 3px 0 #341a25,0 10px 28px #030d1f9c,inset 0 4px 1px #eea959,inset 0 -4px 1px #41191e;
+  isolation:isolate
+}
+#rail-window{
+  position:relative;isolation:isolate;overflow:hidden;width:100%;
+  height:clamp(245px,calc(var(--rail-h) - 460px),58vh);border-radius:13px;
+  background:#1b4669;box-shadow:0 1px 0 2px #d4813a,0 -1px 0 3px #301321
+}
+#rail-window .moving-sea{background-position:40% 61%;width:144%;animation-duration:72s}
+#rail-window .passing{width:13%;opacity:.77}
+#rail-window canvas,.rail-reflection{position:absolute;width:100%;height:100%;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#mist{cursor:crosshair;-webkit-touch-callout:none}
+#answering,.rail-reflection{pointer-events:none}
+.rail-reflection{
+  box-shadow:inset 0 4px 19px 2px #152030a8,inset 0 0 2px 3px #180d15b8;
+  background:linear-gradient(108deg,transparent 10%,#fff4bd0d 11%,#fff8dc13 17%,transparent 17.4%,transparent 66%,#ffeff507 66.2%,#ffffde10 76%,transparent 76.6%),
+    radial-gradient(ellipse 12% 27% at 12% 0,#ffe8ab4d,transparent),
+    radial-gradient(ellipse 16% 37% at 88% 0,#ffca8170,transparent)
+}
+.glass-corner{position:absolute;bottom:-7px;left:calc(50% - 31px);width:62px;
+  background:linear-gradient(150deg,#794022,#efbc67 27%,#ffd896 51%,#a6693a 89%);font:550 16px/1.35 var(--book);
+  border-radius:5px 5px 2px 2px;letter-spacing:.04em;box-shadow:0 3px 6px #0a1324a3;user-select:none;
+  border:1px solid #ad7543;color:#633125;pointer-events:none
+}
+.glass-corner:before,.glass-corner:after{content:"";border-radius:50%;position:absolute;width:4px;height:4px;background:#76411f;top:8px;left:5px}
+.glass-corner:after{left:auto;right:5px}
+.window-tools{margin:0 auto;gap:clamp(14px,2.15vw,40px);justify-content:center;flex-wrap:wrap}
+#tram .window-tools .car-text{font-size:clamp(15px,1.15vw,19px)}
+#tram .back-seats{font-size:14px;margin:13px auto 0;color:#bcd3db}
+#tram .back-seats:hover{color:var(--gold)}
+#tram #trace-star{color:var(--celadon)}
+#tram #trace-star .ic{filter:drop-shadow(0 0 4px #6cffefab)}
+
+#tram[data-act=album] .carriage{
+  background:radial-gradient(ellipse at 44% 33%,#9544263b,transparent 72%),
+    radial-gradient(ellipse at 69% 72%,#215364,transparent 68%),#09192d
+}
+.archive-content{width:min(86vw,1160px)}
+#car-outro{max-width:43em;margin-inline:auto;text-wrap:balance}
+.original-tram{margin:clamp(13px,2vh,31px) 0 0}
+#turn-photo{
+  display:block;width:clamp(280px,calc(114vh - 395px),740px);max-width:100%;margin:0 auto;color:#3e2f26;
+  padding:clamp(8px,1.11vw,16px) clamp(8px,1.11vw,16px) 0;
+  background:#fff3d9;
+  box-shadow:0 2px 1px #eddfbf,0 19px 46px #020f26b5;
+  transition:rotate .5s var(--ease),translate .5s var(--ease);
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  #turn-photo:hover{translate:0 -3px;rotate:-.5deg}
+}
+#tram .photo-mount{display:block;aspect-ratio:4/3;background:var(--sea-dark)}
+#tram #real-tram{display:block;width:100%;height:100%;object-fit:contain;max-height:none}
+.capture-label{font:610 14px/1.5 var(--sans);letter-spacing:.03em;gap:11px;min-height:46px;padding-inline:3px}
+#car-date{font-family:var(--book);font-size:1.23em;letter-spacing:.08em;margin-right:auto}
+.capture-label .ic{color:#8d3c28}
+#car-credit,.source-limit{font-size:clamp(13px,.94vw,17px);color:#d1e0e6;line-height:1.55}
+#car-credit{margin:17px auto 6px}
+#car-credit a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+#car-credit a:hover{color:var(--cream)}
+.source-limit{max-width:40em;margin:0 auto 18px;text-wrap:balance}
+
+@media(max-height:800px) and (min-width:721px){
+  #turn-photo{width:clamp(270px,calc((100vh - 420px)*1.25),620px)}
+  .archive-content h2,.pane-content h2{font-size:35px}
+  .pane-content,.archive-content{padding:6px 0 16px}
+  .source-limit{margin-bottom:10px}
+  .original-tram{margin-top:14px}
+  .capture-label{min-height:37px}
+  #car-credit{margin-block:12px 4px}
+  .window-frame{margin-block:15px}
+  #rail-window{height:max(232px,calc(var(--rail-h) - 393px))}
+  #tram .back-seats{margin-top:4px}
+}
+@media(max-width:720px){
+  .pane-content,.archive-content{width:min(93vw,520px);padding-top:12px}
+  #rail-window{height:clamp(225px,calc(var(--rail-h) - 450px),57vh)}
+  #rail-window .moving-sea{background-position:40% 84%}
+  .window-scene h2,.archive-content h2{font-size:clamp(25px,6.6vw,38px);margin:.35em auto}
+  #glass-prompt,#car-outro{margin-inline:auto;max-width:24em;padding:0 10px;text-wrap:balance;font-size:14px}
+  .window-tools{gap:6px 27px}
+  .window-frame{margin-block:18px 17px}
+  #tram .window-tools .primary{flex-basis:88%;justify-content:center;gap:18px;max-width:370px}
+  #tram .window-tools .car-text{font-size:14px;gap:6px}
+  #tram .back-seats{margin-top:3px;font-size:13px}
+  #car-credit,.source-limit{font-size:12px;padding-inline:6px}
+  #car-credit{margin-top:13px}
+  .source-limit{margin-bottom:9px}
+  #turn-photo{width:min(87vw,calc(var(--rail-h) - 405px));min-width:min(277px,87vw)}
+  .capture-label{font-size:12px;min-height:40px}
+}
+@media(max-width:375px){
+  .window-tools{column-gap:11px}
+  #tram .window-tools .car-text{font-size:13px}
+  .capture-label{font-size:11px}
+}
+@media(max-height:540px) and (min-width:666px){
+  .archive-content,.pane-content{width:92%;display:grid;grid-template-columns:42% 1fr;column-gap:3.2vw;text-align:left;align-items:center;padding-top:14px}
+  .pane-content .ride-kicker,.archive-content .ride-kicker,.pane-content .window-tools,.archive-content .window-tools{justify-content:flex-start}
+  .pane-content .ride-kicker,.archive-content .ride-kicker{font-size:12px}
+  .window-frame{grid-column:2;grid-row:1/6;width:100%;padding:10px 12px}
+  #rail-window{height:clamp(210px,66vh,391px)}
+  #rail-window .moving-sea{background-position:46% 61%}
+  .pane-content h2,.archive-content h2{font-size:clamp(24px,3.55vw,32px);margin:.25em 0}
+  #car-outro,#glass-prompt{font-size:14px}
+  .window-tools{gap:4px 15px;margin:0;padding-top:4px}
+  #tram .window-tools .car-text{font-size:13px;gap:6px}
+  #tram .back-seats{margin:0;font-size:13px}
+  #tram .window-tools .primary{min-height:43px;font-size:14px;padding:9px 16px}
+  .original-tram{grid-column:2;grid-row:1/6;margin:0}
+  #turn-photo{width:min(100%,calc((100vh - 140px)*1.26));min-width:215px}
+  .capture-label{font-size:12px;min-height:35px}
+  #car-credit{margin-top:11px;font-size:12px;text-align:center}
+  .source-limit{font-size:12px;margin:10px 0;text-wrap:pretty}
+}
+@media(prefers-reduced-motion:reduce){
+  #tram .moving-sea,#tram .passing,#tram .redcar,#tram .handles i,#tram .redcar:before{animation:none}
+  #tram .rider:not(:disabled):hover .stub{translate:0}
+}
+
+/* The two people who remember a different morning get the next scene. */
+#cabins[data-round=listen],#cabins[data-round=true]{
+  max-width:min(85%,728px);margin-inline:auto;--room:clamp(148px,26.5vh,310px);
+  --paper-h:clamp(54px,8.3vh,84px)
+}
+#cabins:is([data-round=listen],[data-round=true]) .rider:not([data-rider="2"],[data-rider="3"]){display:none}
+#cabins:is([data-round=listen],[data-round=true]) .bench{grid-template-columns:1fr}
+#cabins:is([data-round=listen],[data-round=true]) .stub{width:min(88%,238px)}
+#cabins:is([data-round=listen],[data-round=true]) .seat-id{top:7%;font-size:16px;min-width:36px}
+#cabins:is([data-round=listen],[data-round=true]) .handles i:nth-child(n+2){display:none}
+#cabins:is([data-round=listen],[data-round=true]) .handles i{left:11%}
+#cabins:is([data-round=listen],[data-round=true]) .outside:after{background:linear-gradient(0deg,#3f1024 0,#853336 16%,#a66338 16.5%,#ffc87b 17%,transparent 17.5%),linear-gradient(99deg,transparent 39%,#faf3bd17 39%,#ffefb509 53%,transparent 53.2%)}
+.car-content:has([data-round=listen]) .view-rules,
+.car-content:has([data-round=true]) .view-rules{display:none}
+.car-content:has(#cabins:is([data-round=listen],[data-round=true])) .car-intro{margin-bottom:2vh}
+.car-content:has([data-round=listen]) #cabin-tools{justify-content:center}
+.car-content:has([data-round=listen]) .hand{width:auto}
+#two-stories{max-width:1080px;margin-inline:auto}
+#two-stories b{text-shadow:1px 1px 12px #ffce6966}
+#tram .correct-board p{text-align:center}
+#tram .rider[data-match=yes] .rail-check{font-family:system-ui,sans-serif}
+#tram .stub:lang(en) b{letter-spacing:-.025em}
+@media(max-width:900px) and (max-aspect-ratio:19/20){
+  #tram .car-content{width:min(94vw,770px)}
+  #cabins{grid-template-columns:1fr}
+  #cabins:is([data-round=true],[data-round=listen]){grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:100%;--room:min(37vw,21vh);--paper-h:clamp(48px,6.9vh,68px)}
+  #cabins:is([data-round=listen],[data-round=true]) .seat-id{font-size:13px;min-width:28px;right:6px}
+  #cabins:is([data-round=listen],[data-round=true]) .handles i{left:7%}
+}
+@media(min-width:721px) and (max-width:900px) and (max-aspect-ratio:19/20){
+  #cabins{--room:min(21vh,207px);--paper-h:62px}
+}
+@media(max-width:720px) and (min-height:545px),(max-width:615px){
+  .car-content:has(#cabins:is([data-round=listen],[data-round=true])) .car-intro{margin-bottom:13px}
+  #cabins:is([data-round=true],[data-round=listen]){max-width:100%;grid-template-columns:repeat(2,minmax(0,1fr));--room:clamp(102px,min(40vw,22vh),210px);--paper-h:48px}
+  #cabins:is([data-round=listen],[data-round=true]) .bench{padding:0}
+  .car-content:has(#cabins:is([data-round=listen],[data-round=true])) #task-clue{line-height:1.4}
+  #rail-tally+span{font-size:12px}
+  #tram .rider[data-rider="4"] .face{background-size:600% auto}
+  #tram .rider .rail-check{font-size:14px}
+}
+@media(min-width:721px) and (min-height:801px){
+  #rail-window{height:clamp(262px,calc(var(--rail-h) - 511px),58vh)}
+  #turn-photo{width:clamp(314px,calc((100vh - 518px)*1.31),735px)}
+}
+@media(min-width:721px) and (max-height:900px){
+  #tram .seated .car-content{padding-block:6px 10px}
+  #tram .car-content:has([data-round=listen]) #task-clue{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;white-space:nowrap}
+  #tram .car-content:has([data-round=listen]) h2{margin-bottom:0}
+  .car-footer{margin-top:9px;padding-top:4px}
+}
+@media(max-height:715px) and (min-width:721px){
+  #tram .car-content{--head:51px}
+  #tram .car-content .ride-kicker{display:none}
+  #cabins{--room:clamp(104px,26vh,174px);--paper-h:clamp(46px,8.1vh,64px)}
+  #cabins:is([data-round=listen],[data-round=true]){--room:clamp(106px,25vh,180px);--paper-h:clamp(44px,7.2vh,61px)}
+  #two-stories p{font-size:16px}
+  .correct-board b{font-size:34px}
+  #tram .seated .car-content{padding-top:0}
+}
+@media(max-height:540px) and (min-width:616px){
+  .car-intro h2{font-size:24px;margin:0 0 5px}
+  #task-clue{font-size:13px;line-height:1.45}
+  #tram .car-content .ride-kicker{display:none}
+  .car-content{padding-top:0}
+  .correct-board{padding:6px 19px;display:flex;gap:1em}
+  .correct-board b{font-size:26px}
+  .correct-board p{font-size:12px;margin-top:0}
+  #cabins{--room:105px;--paper-h:44px;--frame:7px}
+  #cabins:is([data-round=listen],[data-round=true]){--room:98px;--paper-h:44px;width:420px}
+  #tram #cabins .rider{padding-bottom:3px}
+  .evening{min-height:23px}
+  .stub{margin-top:4px}
+  .view-rules{margin:5px 0 9px;font-size:13px}
+  #cabin-tools{margin-top:7px}
+  #car-prompt{font-size:13px}
+  .car-footer{margin:4px 0 0;padding-top:0}
+  .car-footer small{font-size:11px}
+  .car-content:has([data-round=listen]) .correct-board p{display:none}
+  .car-content:has(#cabins:is([data-round=listen],[data-round=true])) .car-intro{margin-bottom:6px}
+  #two-stories{margin-top:8px}
+  #two-stories p{font-size:14px;line-height:1.4}
+  #tram #cabin-tools .primary{min-height:42px;padding:8px 16px;font-size:14px}
+}
+@media(max-width:375px) and (max-height:650px){
+  .pane-content,.archive-content{padding-block:5px 12px}
+  #rail-window{height:clamp(150px,calc(var(--rail-h) - 390px),225px)}
+  .window-frame{margin:11px auto 10px}
+  .window-scene h2,.archive-content h2{font-size:22px}
+  #turn-photo{width:248px;min-width:0}
+  .capture-label{min-height:30px}
+  .original-tram{margin-top:9px}
+  #car-credit{margin-top:8px}
+  #car-credit,.source-limit{font-size:11px}
+  #tram .window-tools .primary{min-height:44px;padding:10px 14px}
+}

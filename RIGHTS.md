@@ -10,9 +10,9 @@ Original illustrations, graphic artwork, the project mark, editorial design, sto
 
 ## Photography · 摄影
 
-Wikimedia Commons file pages below give the title, creator and original licence. We resized each image, converted to WebP and removed metadata. Responsive views may show a crop or pan. Each photographic file in this edition is distributed under the licence indicated in its row, including CC BY-SA 4.0 for the two adapted photographs marked accordingly. Their share-alike terms stay with those images. No endorsement by the photographers or archives is implied. Downloadable illustrated postcards and paired tickets contain no third-party photographs.
+Wikimedia Commons file pages below give the title, creator and original licence. We resized each image, converted to WebP and removed metadata. Responsive views may show a crop or pan. Each photograph retains the terms shown in its row, including CC BY-SA 4.0 for the two adapted photographs marked accordingly. Their share-alike terms stay with those images. No endorsement by the photographers or archives is implied. Downloadable illustrated postcards and paired tickets contain no third-party photographs.
 
-下列各张摄影作品均链接至 Wikimedia Commons 的对应档案页，按表中原许可单独提供。处理包括缩放、转 WebP、去元数据，屏幕可能裁切或移动取景。标注 CC BY-SA 4.0 的衍生照片继续以相同许可提供。摄影者与资料平台未为项目背书。可下载的插画明信片和双人票不含第三方摄影作品。
+下列各张摄影作品均链接至 Wikimedia Commons 的对应档案页，各自的许可或公有领域状态见表中说明。处理包括缩放、转 WebP、去元数据，屏幕可能裁切或移动取景。标注 CC BY-SA 4.0 的衍生照片继续以相同许可提供。摄影者与资料平台未为项目背书。可下载的插画明信片和双人票不含第三方摄影作品。
 
 | Web file | Source title | Creator | Licence |
 |---|---|---|---|
@@ -24,6 +24,12 @@ Wikimedia Commons file pages below give the title, creator and original licence.
 | [summit-2.webp](assets/photos/summit-2.webp) | [Mount-Hakodate Night-view.jpg](https://commons.wikimedia.org/wiki/File:Mount-Hakodate_Night-view.jpg) | MaedaAkihiko | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [harbor-1.webp](assets/photos/harbor-1.webp) | [Hakodate Kanemori Red Brick Warehouse 20231223b.jpg](https://commons.wikimedia.org/wiki/File:Hakodate_Kanemori_Red_Brick_Warehouse_20231223b.jpg) | 掬茶 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [harbor-2.webp](assets/photos/harbor-2.webp) | [Kanemori Red Brick Warehouse Hakodate Hokkaido pref Japan12s5.jpg](https://commons.wikimedia.org/wiki/File:Kanemori_Red_Brick_Warehouse_Hakodate_Hokkaido_pref_Japan12s5.jpg) | 663highland | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) |
+| [car39-inside.webp](assets/photos/car39-inside.webp) | [Hakodate30 39inside01.JPG](https://commons.wikimedia.org/wiki/File:Hakodate30_39inside01.JPG) · 2010-09-27 | 221.20 | Public domain, released by the author · 作者释入公有领域 |
+| [car39-street.webp](assets/photos/car39-street.webp) | [Hakodate city car 39 in Komaba-syako mae.jpg](https://commons.wikimedia.org/wiki/File:Hakodate_city_car_39_in_Komaba-syako_mae.jpg) · 2019-06-15 | Kuroc622 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+The two photographs document the interior and exterior of Hakodate tram No. 39 in different years. The illustrated night ride, its passengers and their dialogue are fiction. Please check local sources for current services.
+
+39 号电车内外两张照片摄于不同年份。插画中的夜间旅程、车上乘客和对白均为虚构。实际班次请查阅当地运营信息。
 
 ## Type · 字体
 
