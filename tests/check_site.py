@@ -79,6 +79,19 @@ class Site(unittest.TestCase):
         data = embedded.split("base64,", 1)[1].split('"', 1)[0]
         self.assertEqual(base64.b64decode(data, validate=True)[8:12], b"WEBP")
 
+    def test_postcard(self):
+        self.assert_local("assets/art/quay.webp")
+        self.assertIn("assets/art/quay.webp", self.js)
+        field, = [a for tag, a in self.tags if a.get("id") == "inscription"]
+        self.assertEqual(field["autocomplete"], "off")
+        self.assertEqual(field["spellcheck"], "false")
+        self.assertNotIn("name", field)
+        for feature in ("localStorage", "sessionStorage", "sendBeacon", "fetch("):
+            self.assertNotIn(feature, self.js)
+        for start in ("market", "slope"):
+            for finish in ("summit", "harbor"):
+                self.assertIn(f"'{start}-{finish}'", self.js)
+
     def test_fictional_destinations(self):
         places = [a["data-place"] for _, a in self.tags if "data-place" in a]
         self.assertEqual(places, ["market", "slope", "summit", "harbor"])

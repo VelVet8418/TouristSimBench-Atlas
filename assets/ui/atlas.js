@@ -116,8 +116,30 @@ const t = pair => pair[Number(lang())]
 const story = {step:0,first:null,last:null,forecast:null,frame:0,amount:58}
 const art = Object.fromEntries(all('[data-place]').map(b => [b.dataset.place, $('img', b)]))
 const bank = Object.create(null)
+const quayNight = new Image()
+const endings = {
+  'market-summit':{
+    diary:['你说像不像早晨那碗鱼卵？我猜中了山顶，却猜不到你在看哪盏灯。','Like the roe in our breakfast bowl. I guessed the summit. Which light caught your eye?'],
+    card:['早晨的一碗星星，夜里盛满了整座城。','This morning, a bowl of stars. Tonight, a whole city.']
+  },
+  'market-harbor':{
+    diary:['我猜的是山顶。还好跟你来了，水里也有一碗摇晃的星星。','I guessed the summit. I’d have missed this bowl of stars rocking on the water.'],
+    card:['港湾晃了晃，又盛出一碗星星。','The harbour rocked and served us a bowl of stars.']
+  },
+  'slope-summit':{
+    diary:['早晨，路的尽头是海。到了山顶才看清，城的两边都是。','Our street led to the sea. From up here I can see the sea on both sides of town.'],
+    card:['走到山顶才发现，两边都是海。','At the top, we found the sea on both sides.']
+  },
+  'slope-harbor':{
+    diary:['我猜到了港口。却没猜到，走了这么远，你还会回头找那条坡道。','I guessed the harbour. I didn’t know you’d turn back to look for that hill.'],
+    card:['早晨沿坡望海，傍晚在海边回望。','Downhill we looked for the sea. At dusk we looked back.']
+  }
+}
+const ending=()=>endings[story.first+'-'+story.last]
 function loadPhotographs(){
   if (bank['market-1']) return
+  quayNight.fetchPriority='low'
+  quayNight.src='assets/art/quay.webp'
   for (const key of Object.keys(credits)) {
     const img = new Image()
     img.decoding = 'async'
@@ -227,7 +249,7 @@ function setStage(refocus=false) {
     $('#sealed div>span').textContent=morning?tr('预测已封好 · 抵达后拆开','Prediction sealed · Open on arrival'):tr('早晨的预测还在这里','My morning guess is still inside')
     viewStop(refocus)
   }else{
-    title.textContent=aligns?tr('这一次，我们想到了一起。','This time, we thought alike.'):tr('这一次，我们擦肩而过。','This time, we missed each other.')
+    title.textContent=aligns?tr('这一次，我们想到了一起。','This time, we thought alike.'):tr('我猜错了。幸好跟着你走了。','I guessed wrong. I’m glad I followed you.')
     intro.textContent=tr('从'+t(places[first].name)+'到'+t(places[last].name)+'，这是我们一起走过的函馆。','From '+t(places[first].name)+' to '+t(places[last].name)+', this was our day in Hakodate.')
     put('#forecast',tr('我猜，你会'+(forecast==='summit'?'去山顶。':'留在港边。'),forecast==='summit'?'I guessed the summit.':'I guessed the harbour.'))
     const direction=forecast==='summit'?tr('上山','the summit'):tr('去港边','the harbour')
@@ -252,7 +274,7 @@ function move(step){
   story.step=step
   story.frame=0
   story.amount=58
-  if(step===0){story.first=null;story.forecast=null}
+  if(step===0){story.first=null;story.forecast=null;clearInscription()}
   if(step<3)story.last=null
   setStage(true)
   const spot=step<=1?story.first:story.last
@@ -266,6 +288,7 @@ all('.print').forEach(button=>button.addEventListener('click',()=>{
     story.forecast=stop==='market'?'summit':'harbor'
     move(1)
   }else if(story.step===2){
+    if(story.first+'-'+stop!==writtenFor)clearInscription()
     story.last=stop
     move(3)
   }
@@ -277,7 +300,27 @@ action('restart',()=>move(0))
 // A 1,800 pixel keepsake, using only original illustrations. No photo or choice is sent anywhere.
 const postcard=$('#postcard')
 const dialog=$('#post-view')
-let pendingPost=Promise.resolve(), sequence=0, localSheet
+const inscription=$('#inscription'), proof=$('#post-preview')
+let pendingPost=Promise.resolve(), sequence=0, localSheet, writtenFor='', paintWords
+function clearInscription(){
+  writtenFor=''
+  inscription.value=''
+  paintWords=null
+  for(const c of [postcard,proof])c.getContext('2d').clearRect(0,0,c.width,c.height)
+  for(const c of [postcard,proof])c.setAttribute('aria-label',tr('函馆明信片','Hakodate postcard'))
+}
+inscription.addEventListener('input',()=>{
+  writtenFor=story.first+'-'+story.last
+  paintWords?.()
+})
+inscription.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();inscription.blur();$('[data-action=save]',dialog).focus()}
+})
+action('clear',()=>{
+  inscription.value=''
+  paintWords?.()
+  inscription.focus()
+})
 const postKeys=['market','slope','summit','harbor']
 function getSheet() {
   if(localSheet) return localSheet
@@ -295,6 +338,7 @@ function getSheet() {
   return localSheet
 }
 function renderPostcard() {
+  paintWords=null
   const id=++sequence
   const {first,last}=story
   const useSheet=location.protocol==='file:'
@@ -364,11 +408,30 @@ function renderPostcard() {
       type(t(places[key].name),x+204,842,'520 '+(lang()?45:51)+'px '+B)
     }
     line([[96,926],[1699,926]],'#b3a993')
-    type(tr('同一片灯火，我们各自选了路。','The same lights, a path of our own.'),95,988,'510 42px '+B)
+    // Keep the type area blank until the overprint. The caption stays in the canvas or in the visitor’s PNG.
     type('TouristSimBench    /    Silicon Tourists',94,1087,'650 29px '+S)
     type('© TouristSimBench   ·   Personal souvenir',834,1087,'510 22px '+S,green)
     ctx.fillStyle=cream
     mark(1547,1000,last)
+    const paper=ctx.getImageData(69,934,1260,109)
+    inscription.placeholder=t(ending().card)
+    paintWords=()=>{
+      const phrase=inscription.value.trim()||t(ending().card)
+      ctx.putImageData(paper,69,934)
+      ctx.save()
+      ctx.font='510 43px '+B
+      const size=Math.min(43,Math.floor(43*1196/Math.max(1,ctx.measureText(phrase).width)))
+      ctx.fillStyle=ink;ctx.font='510 '+Math.max(18,size)+'px '+B
+      ctx.textBaseline='middle';ctx.textAlign='left'
+      ctx.fillText(phrase,95,988,1196)
+      ctx.restore()
+      proof.getContext('2d').drawImage(postcard,0,0)
+      const description=tr('函馆一日','A day in Hakodate')+' · '+t(places[first].name)+' → '+t(places[last].name)+' · '+phrase
+      proof.setAttribute('aria-label',description)
+      postcard.setAttribute('aria-label',description)
+      $('.erase').disabled=!inscription.value
+    }
+    paintWords()
   }).catch(()=>{
     note(tr('明信片图片未能载入，请保持页面文件夹完整。','Keep the website files together so the postcard can load.'))
   })
@@ -376,13 +439,15 @@ function renderPostcard() {
 }
 action('peek',async()=>{
   await pendingPost
-  $('img',dialog).src=postcard.toDataURL('image/jpeg',.95)
+  if(!paintWords||story.step!==4)return
   if(!dialog.open)dialog.showModal()
+  dialog.scrollTop=0
 })
 action('close',()=>dialog.close())
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})
 action('save',async()=>{
   await pendingPost
+  if(!paintWords||story.step!==4)return
   const link=document.createElement('a')
   link.download='Hakodate-'+story.first+'-'+story.last+(lang()?'-en':'-zh')+'.png'
   link.href=postcard.toDataURL('image/png')
@@ -458,22 +523,21 @@ function frameAt(i){
   const end=i===4
   const stop=i<2?story.first:story.last
   const key=stop+'-'+(i%2+1)
-  const original=end?$('.sky img'):bank[key]
+  const quay=end && stop==='harbor'
+  const original=end?(quay?quayNight:$('.sky img')):bank[key]
   const picture=new Image()
-  picture.src=end?original.currentSrc:original.src
-  picture.alt=end?original.alt:t(places[stop].photo[i%2])
+  picture.src=original.currentSrc||original.src
+  picture.alt=quay?tr('红砖仓库亮着灯，你和微光一起站在港边。','You and Glimmer by the harbour, facing the lights of the brick warehouses.'):end?original.alt:t(places[stop].photo[i%2])
   const scene=document.createElement('div')
   scene.className='scene'
-  const x={market:62,slope:50,summit:45,harbor:45}[stop]
-  picture.style.objectPosition=(end?65:x)+'% 50%'
-  scene.style.setProperty('--origin',(end?68:x)+'% 53%')
+  const x=quay?90:end?65:{market:62,slope:50,summit:45,harbor:45}[stop]
+  picture.style.objectPosition=x+'% 50%'
+  scene.style.setProperty('--origin',(quay?72:end?68:x)+'% 53%')
   scene.append(picture)
   while(reel.childElementCount>1)reel.firstElementChild.remove()
+  reel.lastElementChild?.setAttribute('aria-hidden','true')
   reel.append(scene)
-  const line=end ? (story.forecast===story.last
-    ? tr('我猜中了你的终点，却还不知道你为什么喜欢这里。','I guessed your destination. I still don’t know why you love it.')
-    : tr('我猜错了你的下一站。还好，你带我走了另一条路。','I guessed wrong. I’m glad you showed me another way.'))
-    : t(memory[stop][i%2])
+  const line=end?t(ending().diary):t(memory[stop][i%2])
   put('#film-line',line)
   put('#film-place',end?tr('写给同行的你','For my travelling companion'):t(places[stop].name)+'   /   '+tr('微光手记','Glimmer’s diary'))
   put('.film-no','0'+(i+1)+' / 05')
@@ -587,7 +651,12 @@ function illuminate(){
     b.setAttribute('aria-label',name+' · '+a+' → '+z+' · '+hit)
     if(lit)put('#traveller',name+'　'+a+' → '+z+'　·　'+hit+tr(' · 个人损失 ',' · Personal loss ')+(i===slot(i)?'0.04':'0.64'))
   }
-  if(chosen===-1)put('#traveller',tr('点 06，再交换一对，追踪个人损失的变化。','Select 06 and swap a pair to track one person’s loss.'))
+  if(chosen===-1){
+    const k=+slider.value, next=String(Math.max(1,6-k)).padStart(2,'0')
+    put('#traveller', k===6
+      ?tr('点 01，再少换一对，看看谁回到了原来的路线。','Select 01, then undo one swap to see who returns.')
+      :tr('点 '+next+'，再多换一对，追踪个人损失的变化。','Select '+next+', then swap one more pair to track one person’s loss.'))
+  }
 }
 function flow(animate){
   cancelAnimationFrame(drawId)
@@ -623,7 +692,7 @@ function score(k,animate=true){
   $('[data-action=less]').disabled=n===0
   $('[data-action=more]').disabled=n===6
   put('#narrative',n===0
-    ?tr('两地各六人，每个人都猜中了。','Six at each stop. All twelve guesses are right.')
+    ?tr('两地各六人，微光猜对了所有人的去向。','Six at each stop. All twelve guesses are right.')
     :n===6?tr('两地依然各六人，却没有一人猜对。','Still six at each stop. Every single guess is wrong.')
     :tr('仍是六人上山、六人去港边。已有 '+(12-hits)+' 人被猜错。','Still six at each stop. Glimmer missed '+(12-hits)+' people.'))
   put('#vs-flat',tr('比人人报一半'+(brier<.25?'好 ':'差 '), (brier<.25?'Better':'Worse')+' than a flat 50% by ')+Math.abs(brier-.25).toFixed(2)+tr('。','.'))

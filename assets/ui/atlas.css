@@ -391,6 +391,43 @@ body:has(dialog[open]){overflow:hidden}
  .film-script{bottom:98px}.film-control{bottom:9px}#film-line{font-size:clamp(20px,5.5vh,31px);max-width:29em;line-height:1.22}#film-credit{font-size:11px}#film-bar{margin-bottom:0}.film-script .smallhead{font-size:12px}
 }
 
+/* The visitor can keep one sentence on the postcard. */
+#post-view{width:min(96vw,1450px);max-width:none;max-height:99dvh;max-height:99svh;padding:57px 14px 22px;overflow:auto;overscroll-behavior:contain;text-align:left;scrollbar-width:thin}
+#post-view .close{top:2px;right:11px}
+#post-view .close:focus-visible,#post-view .erase:focus-visible{outline-color:var(--gold)}
+.stationery{display:grid;align-items:center;grid-template-columns:minmax(0,2.1fr) minmax(268px,1fr);gap:clamp(25px,4.2vw,73px)}
+#post-preview{width:100%;height:auto;max-height:calc(100svh - 108px);object-fit:contain;aspect-ratio:1800/1190}
+.letter{min-width:0}
+.letter label{font:520 clamp(23px,2vw,33px)/1.38 var(--book);text-wrap:balance}
+.nib{display:flex;align-items:center;border-bottom:1px solid #c7ad83;margin-top:24px}
+.nib:focus-within{border-color:#ffdc81;box-shadow:0 1px #ffdc81}
+.nib input{font:470 17px/1.5 var(--book);min-width:0;flex:1;border:0;background:none;color:var(--gold);height:50px;caret-color:var(--gold);padding:0}
+.nib input:focus-visible{outline:0}
+.nib input::placeholder{color:#ebded0;opacity:.79}
+.erase{display:grid;place-items:center;flex:none;width:45px;height:45px;font-size:18px}
+.erase:disabled{opacity:.36;cursor:default}
+.letter p{margin-top:15px;color:#ddd9cf;font-size:14px;line-height:1.65}
+#post-view .primary{margin:24px 0 0;justify-content:space-between;min-width:200px}
+@media(max-width:820px),(max-aspect-ratio:1/1){
+ #post-view{width:min(97vw,670px);padding:56px 12px 27px}
+ .stationery{display:block}
+ .letter{margin-top:24px}
+ .letter p{margin-top:11px;font-size:13px}
+ #post-preview{display:block;margin:auto;width:auto;max-width:100%;max-height:47svh}
+ .nib{margin-top:6px}
+ #post-view .primary{margin-top:14px;width:100%}
+}
+@media(max-height:535px) and (orientation:landscape) and (min-width:640px){
+ #post-view{width:99vw;padding:47px 14px 11px}
+ .stationery{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(263px,1fr);gap:24px}
+ .letter{margin-top:0}
+ .letter label{font-size:20px}
+ .letter p{margin-top:7px;font-size:12px}
+ #post-preview{width:100%;max-height:calc(99svh - 70px)}
+ #post-view .primary{margin-top:10px;min-height:43px}
+ .nib{margin-top:3px}
+}
+
 /* Each of the twelve journeys keeps its original identity and colour. */
 .night{background:radial-gradient(ellipse at 19% 39%,#173e5a 0,transparent 60%),var(--sky);color:var(--chalk)}
 .night .chapter-line,.night .textlink{color:var(--gold)}

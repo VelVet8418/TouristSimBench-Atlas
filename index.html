@@ -27,8 +27,8 @@
   document.documentElement.className = 'js'
   if (new URLSearchParams(location.search).get('lang') === 'en') document.documentElement.lang = 'en'
 </script>
-<link rel="stylesheet" href="assets/ui/atlas.css">
-<script defer src="assets/ui/atlas.js"></script>
+<link rel="stylesheet" href="assets/ui/atlas.css?v=2">
+<script defer src="assets/ui/atlas.js?v=2"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="sprite"><defs>
@@ -191,12 +191,12 @@
       </div>
       <div id="souvenir" class="souvenir needs-js" hidden>
         <div class="post">
-          <button class="peek" data-action="peek" aria-label="放大查看明信片" data-label-en="View the postcard at full size">
+          <button class="peek" data-action="peek" aria-label="放大明信片，写下这一天" data-label-en="Enlarge the postcard and write a line">
             <canvas width="1800" height="1190" id="postcard" role="img" aria-label="你的函馆旅行明信片" data-label-en="Your illustrated Hakodate postcard"></canvas>
           </button>
           <div class="keepsakes">
             <button data-action="film" class="playtrip"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"></use></svg> <span lang="zh-CN" class="zh">回放这一天</span><span lang="en" class="en">Relive our day</span></button>
-            <button data-action="save" class="textlink"><svg class="ic ic-save" aria-hidden="true"><use href="#i-save"></use></svg><span lang="zh-CN" class="zh">保存明信片</span><span lang="en" class="en">Save postcard</span></button>
+            <button data-action="peek" class="textlink"><svg class="ic ic-save" aria-hidden="true"><use href="#i-save"></use></svg><span lang="zh-CN" class="zh">题字与保存</span><span lang="en" class="en">Write & save</span></button>
           </div>
         </div>
         <div class="reveal">
@@ -216,10 +216,20 @@
     <div class="skip-on"><a href="#matches" class="textlink"><span lang="zh-CN" class="zh">跳到配对实验</span><span lang="en" class="en">Skip to the matching experiment</span><svg class="ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg></a></div>
   </div>
 </section>
-<dialog id="post-view">
+<dialog id="post-view" aria-label="写一张明信片" data-label-en="Write a postcard">
   <button class="close" data-action="close" aria-label="关闭明信片" data-label-en="Close postcard"><svg class="ic ic-close" aria-hidden="true"><use href="#i-close"></use></svg></button>
-  <img alt="函馆明信片" data-alt-en="Hakodate postcard">
-  <button class="primary" data-action="save"><span lang="zh-CN" class="zh">保存明信片</span><span lang="en" class="en">Save postcard</span> <svg class="ic ic-save" aria-hidden="true"><use href="#i-save"></use></svg></button>
+  <div class="stationery">
+    <canvas id="post-preview" width="1800" height="1190" role="img" aria-label="函馆明信片" data-label-en="Hakodate postcard"></canvas>
+    <div class="letter">
+      <label for="inscription"><span lang="zh-CN" class="zh">今天，想记住哪一幕？</span><span lang="en" class="en">What will you remember?</span></label>
+      <div class="nib">
+        <input id="inscription" type="text" dir="auto" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" maxlength="54" aria-describedby="offline-note" enterkeyhint="done">
+        <button class="erase" data-action="clear" aria-label="恢复微光的题字" data-label-en="Restore Glimmer’s line"><svg class="ic ic-restart" aria-hidden="true"><use href="#i-restart"></use></svg></button>
+      </div>
+      <p id="offline-note"><span lang="zh-CN" class="zh">选填。题字仅在本页和你保存的图片里，重新出发即清空。</span><span lang="en" class="en">Optional. Your line stays on this page and in your saved image. Starting over clears it.</span></p>
+      <button class="primary" data-action="save"><span lang="zh-CN" class="zh">保存明信片</span><span lang="en" class="en">Save postcard</span> <svg class="ic ic-save" aria-hidden="true"><use href="#i-save"></use></svg></button>
+    </div>
+  </div>
 </dialog>
 
 <dialog id="film" aria-label="回放这一天" data-label-en="Relive our day">

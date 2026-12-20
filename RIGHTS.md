@@ -4,9 +4,9 @@
 
 **仅原创代码按 [MIT](LICENSE) 授权**，包括 Python 源码与测试、HTML 结构、CSS 声明、JavaScript 程序逻辑。混合文件也按内容分别适用。
 
-Original illustrations, graphic artwork, the project mark, editorial design, story, copy, research prose, translations and postcard artwork are © 2026 TouristSimBench, all rights reserved where applicable. These include the artwork in `assets/art/`, including the local-file image data in `offline.js`, `assets/share/`, the compass artwork, SVG drawings and text embedded in site files, the README files and essays. Visitors can keep their own postcard for personal use. No general licence to republish the artwork or prose is granted. Nothing here restricts quotation, other lawful use, attribution requirements, or rights already granted by others.
+Original illustrations, graphic artwork, the project mark, editorial design, story, copy, research prose, translations and postcard artwork are © 2026 TouristSimBench, all rights reserved where applicable. These include the artwork in `assets/art/`, including the local-file image data in `offline.js`, `assets/share/`, the compass artwork, SVG drawings and text embedded in site files, the README files and essays. Visitors can keep their own postcard for personal use. Visitors retain their rights to any lines they write themselves. No general licence to republish the artwork or prose is granted. Nothing here restricts quotation, other lawful use, attribution requirements, or rights already granted by others.
 
-本项目原创插画、图形、美术设计、标识、故事、文案、研究文字、翻译与明信片图案保留相应权利。范围包括 `assets/art/` 中的插画和 `offline.js` 中的图像、`assets/share/`、图标、嵌在页面或脚本中的图形和文字、各 README 与文章。访客可留存自己的明信片作个人纪念。其他复制、改编、再发布请另行取得相应授权。法定引用、合理使用和原权利人已授予的许可不受影响。
+本项目原创插画、图形、美术设计、标识、故事、文案、研究文字、翻译与明信片图案保留相应权利。范围包括 `assets/art/` 中的插画和 `offline.js` 中的图像、`assets/share/`、图标、嵌在页面或脚本中的图形和文字、各 README 与文章。访客可留存自己的明信片作个人纪念，自行撰写的题字仍归访客享有相应权利。其他复制、改编、再发布请另行取得相应授权。法定引用、合理使用和原权利人已授予的许可不受影响。
 
 ## Photography · 摄影
 
