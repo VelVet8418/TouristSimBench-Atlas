@@ -16,6 +16,8 @@
 
 **[两个人的相机](https://velvet8418.github.io/TouristSimBench-Atlas/#two-frames)**　把相机对准第 02 张朝市海鲜饭，按下快门，看看微光藏起来的那张。再翻到第 06 张，拍一拍夜里的灯，听它还记得什么。也可以选「和朋友」，第一位拍完，把设备递过去。第二位取景时看不到第一张。等两人都拍完，点「放回原图」，看看两只方框在哪里相遇。
 
+在第 09 张，窗和光落在了两张不同的相纸上。[看三幅取景画面](assets/share/two-frames-triptych.png)，或打开[中文邀请图](assets/share/two-frames-zh.png)。扫码进入相机后，翻到第 09 张，选「和朋友」。
+
 **[海边邮筒](https://velvet8418.github.io/TouristSimBench-Atlas/#post-office)**　点邮筒翻开微光的四封短信。走到这里，可以给[下一位旅人留一句暗号](https://github.com/VelVet8418/TouristSimBench-Atlas/discussions/1)，或者试试[推翻一个关于预测的判断](https://github.com/VelVet8418/TouristSimBench-Atlas/discussions/2)。[社区指南](CONTRIBUTING.md)有复算入口和问题反馈方式。公开留言不作研究样本。
 
 **TouristSimBench** 是一个独立的计算社会科学研究项目。我们用旅行选择考察大语言模型能在什么条件下模拟人类行为。此处公开互动官网、合成教学基准、精选研究汇总与可核对的出处。前两章都是虚构互动，研究手记另用公开调查。未将读者的操作计入研究。
@@ -35,6 +37,8 @@ Walk with Glimmer, slide from drawings into photographs and open a ticket with a
 **[The Last Tram](https://velvet8418.github.io/TouristSimBench-Atlas/?lang=en#last-tram).** A gust of wind has scattered six morning tickets. Sit opposite the passengers and listen to their stories. Or take the window seat, draw a line in the mist and pause. Glimmer will pick up where you left off. Turn over two old photographs to see the tram by daylight. Board from the fifth scene of the replay and Glimmer will remember the walk you took.
 
 **[Two Frames](https://velvet8418.github.io/TouristSimBench-Atlas/?lang=en#two-frames).** Take a shot of breakfast in frame 02. Then take one of the city lights in frame 06 and see what Glimmer remembers. Or choose **A friend** and pass the device after your first shot. Each person frames a detail independently. Once the prints appear, choose **Find both frames** and see where they meet.
+
+In frame 09, one traveller kept the window and the other kept the light. [See the three steps](assets/share/two-frames-triptych.png) or [open the invitation in English](assets/share/two-frames-en.png). Scan the code to open Two Frames, go to photo 09 and choose “A friend”.
 
 **[Letters from Glimmer](https://velvet8418.github.io/TouristSimBench-Atlas/?lang=en#post-office).** Tap the red postbox to read four short letters. [Leave a clue](https://github.com/VelVet8418/TouristSimBench-Atlas/discussions/1) for the next traveller or [challenge a claim about prediction](https://github.com/VelVet8418/TouristSimBench-Atlas/discussions/2). See the [community guide](CONTRIBUTING.md) for how to check the numbers, ask questions or report a problem. Public replies stay out of the study.
 

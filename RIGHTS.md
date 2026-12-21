@@ -31,6 +31,10 @@ The two photographs document the interior and exterior of Hakodate tram No. 39 i
 
 39 号电车内外两张照片摄于不同年份。插画中的夜间旅程、车上乘客和对白均为虚构。实际班次请查阅当地运营信息。
 
+The [Chinese invitation](assets/share/two-frames-zh.png), [English invitation](assets/share/two-frames-en.png) and [three-panel preview](assets/share/two-frames-triptych.png) use details of the public-domain interior photograph by 221.20 credited above. The preview shows a simulated phone view. The original illustration, text and layout remain reserved. The photograph remains in the public domain.
+
+[中文邀请图](assets/share/two-frames-zh.png)、[英文邀请图](assets/share/two-frames-en.png)和[三联预览](assets/share/two-frames-triptych.png)使用上表中 221.20 拍摄的 39 号电车车厢照片的局部。三联画面取自手机模拟。原创插画、文字与版式保留权利，照片仍属公有领域。
+
 ## Type · 字体
 
 The three renamed local WOFF subsets were generated with fontTools using the following sources. We restricted variation axes and character sets and removed hinting. The original notices and the SIL Open Font License 1.1 accompany each. The font software remains under the OFL.
